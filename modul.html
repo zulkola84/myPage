@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul AutoCAD Pelukisan 2D — Edisi Ke-2</title>
+<meta name="description" content="Modul, nota kuliah dan video oleh Ts. Dr. Zulkifli Ahmad, UMPSA.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0066CC}a:hover{color:#0066CC}
+@keyframes up{from{opacity:0;transform:translateY(56px)}to{opacity:1;transform:none}}
+@keyframes zin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes hz{from{transform:scale(.9) translateY(30px)}to{transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes open{from{transform:perspective(1400px) rotateY(0)}to{transform:perspective(1400px) rotateY(-100deg)}}
+.in{animation:up 1.2s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.15s}.d2{animation-delay:.3s}.d3{animation-delay:.5s}
+@supports (animation-timeline:view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 30%}.zm{animation:zin linear both;animation-timeline:view();animation-range:entry 0% cover 45%}.hz{animation:hz linear both;animation-timeline:scroll();animation-range:0 520px}.st{view-timeline-name:--st}.bar{transform-origin:top;animation:grow linear both;animation-timeline:--st;animation-range:contain 0% contain 100%}.op{transform-origin:left;animation:open linear both;animation-timeline:--st;animation-range:contain 0% contain 18%}}
+.hs{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 24px;scrollbar-width:none}.hs>*{scroll-snap-align:center}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;font-size:17px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Helvetica Neue',sans-serif;color:#1D1D1F;-webkit-font-smoothing:antialiased;background:#FFFFFF">
+
+<!-- GLOBAL NAV -->
+<div style="background:#161617">
+<nav style="max-width:1024px;margin:0 auto;padding:0 22px;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px;font-size:13px">
+<a href="index.html" style="color:#F5F5F7;text-decoration:none;font-weight:600;font-size:15px">Dr. Zulkifli</a>
+<a href="index.html" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Utama</a>
+<a href="nota.html" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Nota</a>
+<a href="index.html#video" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Video</a>
+<a href="index.html#kursus" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Kursus</a>
+<a href="index.html#tentang" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Tentang</a>
+</nav>
+</div>
+
+<!-- LOCAL NAV (sticky) -->
+<header style="position:sticky;top:0;z-index:20;background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.12)">
+<div style="max-width:1024px;margin:0 auto;padding:0 22px;min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px">
+<span style="font-size:21px;font-weight:600;letter-spacing:-.01em">AutoCAD 2D</span>
+<div style="display:flex;align-items:center;gap:20px;font-size:12px">
+<a href="#gambaran" style="color:#1D1D1F;text-decoration:none">Gambaran</a>
+<a href="#kandungan" style="color:#1D1D1F;text-decoration:none">Kandungan</a>
+<a href="#pratonton" style="color:#1D1D1F;text-decoration:none">Pratonton</a>
+<a href="#muat-turun" style="background:#0071E3;color:#FFFFFF;text-decoration:none;padding:6px 14px;border-radius:999px;font-size:12px">Muat turun</a>
+</div>
+</div>
+</header>
+
+<!-- HERO -->
+<section id="gambaran" style="text-align:center;padding:64px 22px 40px;overflow:hidden">
+<p class="in" style="margin:0;font-size:21px;font-weight:600;color:#B64400">Baharu · Edisi Ke-2</p>
+<h1 class="in d1" style="margin:6px 0 0;font-size:28px;font-weight:600">Modul AutoCAD Pelukisan 2D</h1>
+<p class="in d1" style="margin:6px 0 0;font-size:clamp(56px,10vw,112px);font-weight:700;letter-spacing:-.03em;line-height:1.02">Hai, AutoCAD.</p>
+<p class="in d2" style="margin:18px auto 0;font-size:clamp(19px,2.2vw,24px);color:#6E6E73;max-width:640px;line-height:1.35">Daripada garisan pertama anda hingga lukisan yang dicetak. Dengan latihan, kuiz dan permainan.</p>
+<div class="in d2" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+<a href="#muat-turun" class="pill" style="background:#0071E3;color:#FFFFFF">Muat turun</a>
+<a href="#pratonton" class="pill" style="border:1px solid #0071E3;color:#0071E3">Lihat pratonton</a>
+</div>
+<p class="in d3" style="margin:14px 0 0;font-size:14px;color:#6E6E73">Bayaran saguhati RM1 sahaja · 84 muka surat · untuk pemula</p>
+<div class="in d3" style="display:flex;justify-content:center;margin-top:52px">
+<img class="hz" src="assets/mockup-autocad.png" alt="Modul Pembelajaran AutoCAD Pelukisan 2D Edisi Ke-2, kulit depan dan belakang" style="width:min(760px,92vw);height:auto">
+</div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<section style="background:#F5F5F7;padding:96px 0 72px">
+<h2 class="rv" style="max-width:1024px;margin:0 auto 32px;padding:0 22px;font-size:clamp(40px,5vw,56px);font-weight:600;letter-spacing:-.015em">Dapatkan sorotan.</h2>
+<div class="hs">
+
+<div style="flex:0 0 min(400px,82vw);height:500px;border-radius:28px;background:#000000;color:#F5F5F7;padding:40px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<p style="margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Sepuluh bab, dari antara muka hingga pandangan keratan.</p>
+<span style="font-size:110px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#2997FF">10</span>
+</div>
+
+<div style="flex:0 0 min(400px,82vw);height:500px;border-radius:28px;background:#FFFFFF;color:#1D1D1F;padding:40px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<p style="margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Latihan amali. Lukis dalam AutoCAD, tanda petak bila siap.</p>
+<span style="font-size:110px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#0071E3">20</span>
+</div>
+
+<div style="flex:0 0 min(400px,82vw);height:500px;border-radius:28px;background:#0071E3;color:#FFFFFF;padding:40px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<p style="margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Soalan aneka pilihan untuk menyemak kefahaman setiap bab.</p>
+<span style="font-size:110px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#FFFFFF">105</span>
+</div>
+
+<div style="flex:0 0 min(400px,82vw);height:500px;border-radius:28px;background:#FFFFFF;color:#1D1D1F;padding:40px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<p style="margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Permainan: cari kata, silang kata dan padanan.</p>
+<span style="font-size:110px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#B64400">15</span>
+</div>
+
+<div style="flex:0 0 min(400px,82vw);height:500px;border-radius:28px;background:#000000;color:#F5F5F7;padding:40px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<p style="margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.01em">Bayaran saguhati. Untuk berkongsi ilmu.</p>
+<span style="font-size:110px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#2997FF">RM1</span>
+</div>
+
+</div>
+</section>
+
+<!-- INTRO -->
+<section style="max-width:840px;margin:0 auto;padding:140px 22px 100px;text-align:center">
+<h2 class="rv" style="margin:0;font-size:clamp(44px,6vw,80px);font-weight:700;letter-spacing:-.025em;line-height:1.04">Tiada pengalaman CAD? Tiada masalah.</h2>
+<p class="rv" style="margin:28px auto 0;font-size:21px;line-height:1.5;color:#6E6E73;max-width:680px">Modul ini membimbing anda daripada membuka AutoCAD buat kali pertama sehingga menghasilkan lukisan kejuruteraan yang lengkap, berdimensi dan dicetak dalam title block anda sendiri. <span style="color:#1D1D1F;font-weight:600">Untuk pelajar kejuruteraan, pelajar teknologi kejuruteraan dan sesiapa sahaja yang ingin belajar AutoCAD.</span></p>
+</section>
+
+<!-- STATS -->
+<section style="max-width:1024px;margin:0 auto;padding:0 22px 140px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px 24px;text-align:center">
+
+<div class="zm"><div style="font-size:80px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#1D1D1F">84</div><div style="margin-top:10px;font-size:17px;color:#6E6E73">muka surat</div></div>
+
+<div class="zm"><div style="font-size:80px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#1D1D1F">10</div><div style="margin-top:10px;font-size:17px;color:#6E6E73">bab</div></div>
+
+<div class="zm"><div style="font-size:80px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#1D1D1F">20</div><div style="margin-top:10px;font-size:17px;color:#6E6E73">latihan amali</div></div>
+
+<div class="zm"><div style="font-size:80px;font-weight:700;letter-spacing:-.04em;line-height:1;color:#1D1D1F">105</div><div style="margin-top:10px;font-size:17px;color:#6E6E73">soalan kuiz</div></div>
+
+</section>
+
+<!-- STICKY STORY (dark): chapters -->
+<section id="kandungan" class="st" style="background:#000000;color:#F5F5F7;padding:120px 22px">
+<div style="max-width:1024px;margin:0 auto">
+<h2 class="rv" style="margin:0 0 72px;font-size:clamp(40px,5vw,64px);font-weight:700;letter-spacing:-.02em;line-height:1.05">Sepuluh bab.<br><span style="color:#86868B">Satu rentak: faham, cuba, semak, main.</span></h2>
+<div style="display:flex;flex-wrap:wrap;gap:48px">
+<div style="flex:1 1 380px;min-width:0">
+<div style="position:sticky;top:100px;display:flex;gap:24px;align-items:stretch">
+<div style="width:4px;border-radius:2px;background:#333336;overflow:hidden"><div class="bar" style="width:100%;height:100%;background:#2997FF"></div></div>
+<div style="flex:1;position:relative;aspect-ratio:.707;border-radius:14px;background:#1D1D1F;border:1px solid #333336;overflow:hidden">
+<div style="position:absolute;inset:26px;display:flex;flex-direction:column">
+<span style="font-size:12px;letter-spacing:.12em;color:#86868B;font-weight:600;margin-bottom:8px">KANDUNGAN</span>
+<span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>01 · Pengenalan AutoCAD</span><span style="color:#86868B">m/s 4</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>02 · Alat Melukis</span><span style="color:#86868B">m/s 14</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>03 · Alat Pengubahsuaian</span><span style="color:#86868B">m/s 20</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>04 · Arahan Pintas</span><span style="color:#86868B">m/s 26</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>05 · Dimensi, Lapisan &amp; Title Block</span><span style="color:#86868B">m/s 28</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>06 · Pencetakan (Plot)</span><span style="color:#86868B">m/s 40</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>07 · Unjuran Ortografik</span><span style="color:#86868B">m/s 46</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>08 · Lukisan Isometrik</span><span style="color:#86868B">m/s 54</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>09 · Pandangan Keratan</span><span style="color:#86868B">m/s 64</span></span><span style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333336;font-size:14px"><span>10 · Piawaian, Suaian &amp; Bahagian Sebenar</span><span style="color:#86868B">m/s 67</span></span>
+</div>
+<img class="op" src="assets/autocad-cover.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backface-visibility:hidden">
+</div>
+</div>
+</div>
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:96px;padding:40px 0 120px">
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 01</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Pengenalan AutoCAD</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Apa itu CAD, antara muka, unit, navigasi dan sistem koordinat. Latihan 1 hingga 2B.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 02</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Alat Melukis</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Grid, snap, ortho dan object snap. Cara menyimpan dan menjaga keselamatan fail. Latihan 3.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 03</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Alat Pengubahsuaian</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Move, copy, stretch, rotate, mirror, scale dan array. Trim, extend, offset, fillet, chamfer dan hatch. Latihan 4 hingga 4B.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 04</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Arahan Pintas</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Togol bar status dan alias arahan untuk bekerja lebih pantas.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 05</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Dimensi, Lapisan &amp; Title Block</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">DIM, GD&amp;T, teks, layer, title block, peraturan dimensi, linetype, block dan templat. Latihan 5 hingga 6B.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 06</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Pencetakan (Plot)</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Paper space, layout, viewport dan skala. Latihan 7 hingga 8B.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 07</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Unjuran Ortografik</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Pandangan utama, unjuran sudut pertama dan ketiga, berserta contoh kerja. Latihan 7B hingga 7C.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#2997FF">Bab 08</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Lukisan Isometrik</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Paksi isometrik, ISODRAFT dan isoplane, contoh kerja dan projek akhir. Latihan 9 hingga 10B.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#FF9F0A">Bab 09 · Baharu</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Pandangan Keratan</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Satah pemotong, keratan penuh dan setengah, serta peraturan hatching. Latihan 11.</p>
+</div>
+
+<div class="rv">
+<span style="font-size:15px;font-weight:600;color:#FF9F0A">Bab 10 · Baharu</span>
+<h3 style="margin:8px 0 12px;font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1.1">Piawaian, Suaian &amp; Bahagian Sebenar</h3>
+<p style="margin:0;font-size:19px;line-height:1.5;color:#A1A1A6">Saiz kertas, lebar garisan, suaian dan toleransi, dan lukisan pendakap enjin. Latihan 12.</p>
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+<!-- PREVIEW GALLERY -->
+<section id="pratonton" style="background:#F5F5F7;padding:120px 0 96px">
+<div style="max-width:1024px;margin:0 auto;padding:0 22px">
+<h2 class="rv" style="margin:0;font-size:clamp(40px,5vw,56px);font-weight:600;letter-spacing:-.015em">Lihat lebih dekat.</h2>
+<p class="rv" style="margin:10px 0 36px;font-size:21px;color:#6E6E73">Halaman sebenar daripada modul. Leret untuk melihat.</p>
+</div>
+<div class="hs">
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m5.jpg" alt="AutoCAD dalam bidang automotif" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>AutoCAD dalam bidang automotif</b> <span style="color:#6E6E73">· m/s 5</span></figcaption>
+</figure>
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m15.jpg" alt="Menyimpan reka bentuk dan latihan" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>Menyimpan reka bentuk dan latihan</b> <span style="color:#6E6E73">· m/s 15</span></figcaption>
+</figure>
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m29.jpg" alt="Dimensi dan GD&amp;T" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>Dimensi dan GD&amp;T</b> <span style="color:#6E6E73">· m/s 29</span></figcaption>
+</figure>
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m47.jpg" alt="Unjuran sudut pertama dan ketiga" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>Unjuran sudut pertama dan ketiga</b> <span style="color:#6E6E73">· m/s 47</span></figcaption>
+</figure>
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m55.jpg" alt="Pelukisan isometrik" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>Pelukisan isometrik</b> <span style="color:#6E6E73">· m/s 55</span></figcaption>
+</figure>
+
+<figure style="flex:0 0 min(340px,78vw);margin:0">
+<img src="assets/autocad-m69.jpg" alt="Projek: pendakap aksesori enjin" loading="lazy" style="display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.12);background:#FFFFFF">
+<figcaption style="margin-top:14px;font-size:15px;color:#1D1D1F"><b>Projek: pendakap aksesori enjin</b> <span style="color:#6E6E73">· m/s 69</span></figcaption>
+</figure>
+
+</div>
+</section>
+
+<!-- OUTCOMES -->
+<section style="max-width:1024px;margin:0 auto;padding:120px 22px 40px">
+<h2 class="rv" style="margin:0 0 40px;font-size:clamp(36px,4.5vw,48px);font-weight:600;letter-spacing:-.01em">Selepas modul ini, anda boleh:</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+
+<div class="rv" style="background:#F5F5F7;border-radius:22px;padding:32px;min-height:220px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:48px;font-weight:700;letter-spacing:-.03em;color:#0071E3;line-height:1">1</span>
+<p style="margin:0;font-size:21px;font-weight:600;line-height:1.3">Melukis lukisan ortografik dan isometrik menggunakan AutoCAD.</p>
+</div>
+
+<div class="rv" style="background:#F5F5F7;border-radius:22px;padding:32px;min-height:220px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:48px;font-weight:700;letter-spacing:-.03em;color:#0071E3;line-height:1">2</span>
+<p style="margin:0;font-size:21px;font-weight:600;line-height:1.3">Mengingat dan menggunakan arahan serta pintasan asas AutoCAD.</p>
+</div>
+
+<div class="rv" style="background:#F5F5F7;border-radius:22px;padding:32px;min-height:220px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:48px;font-weight:700;letter-spacing:-.03em;color:#0071E3;line-height:1">3</span>
+<p style="margin:0;font-size:21px;font-weight:600;line-height:1.3">Mencipta title block sendiri dan mencetak lukisan ke format PDF.</p>
+</div>
+
+</div>
+</section>
+
+<!-- HOW TO USE -->
+<section style="max-width:1024px;margin:0 auto;padding:60px 22px 40px">
+<h2 class="rv" style="margin:0 0 28px;font-size:clamp(28px,3.4vw,36px);font-weight:600;letter-spacing:-.01em">Cara menggunakan modul ini.</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#E8F2FF;color:#0058B0">LTH</span>
+<span style="font-size:16px;line-height:1.45"><b>Latihan.</b> <span style="color:#6E6E73">Lukis dalam AutoCAD dan tanda petak apabila siap.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#E8F2FF;color:#0058B0">KUIZ</span>
+<span style="font-size:16px;line-height:1.45"><b>Kuiz.</b> <span style="color:#6E6E73">Lima soalan ringkas di akhir setiap bab.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#E8F2FF;color:#0058B0">MAIN</span>
+<span style="font-size:16px;line-height:1.45"><b>Permainan.</b> <span style="color:#6E6E73">Cari kata, teka silang kata, padanan dan lain-lain.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#FFF4D6;color:#8A5A00">TIP</span>
+<span style="font-size:16px;line-height:1.45"><b>Tip Dr. Zul.</b> <span style="color:#6E6E73">Pintasan atau tabiat yang menjimatkan masa.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#F0F0F2;color:#1D1D1F">INFO</span>
+<span style="font-size:16px;line-height:1.45"><b>Tahukah anda?</b> <span style="color:#6E6E73">Fakta tambahan daripada industri.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:16px;border:1px solid #D2D2D7">
+<span style="flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:8px;background:#FFE5E2;color:#B3261E">!</span>
+<span style="font-size:16px;line-height:1.45"><b>Awas!</b> <span style="color:#6E6E73">Kesilapan lazim yang perlu dielakkan.</span></span>
+</div>
+
+</div>
+</section>
+
+<!-- APPENDICES -->
+<section style="max-width:1024px;margin:0 auto;padding:60px 22px 100px">
+<h2 class="rv" style="margin:0 0 28px;font-size:clamp(28px,3.4vw,36px);font-weight:600;letter-spacing:-.01em">Dan lampiran yang memudahkan.</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 40px">
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">A</span>
+<span style="font-size:17px;line-height:1.4"><b>Kad rujukan pantas pintasan</b><br><span style="color:#6E6E73;font-size:15px">Gunting dan simpan di sebelah papan kekunci.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">B</span>
+<span style="font-size:17px;line-height:1.4"><b>Kunci jawapan</b><br><span style="color:#6E6E73;font-size:15px">Kuiz, permainan, cari kesilapan dan ujian akhir.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">C</span>
+<span style="font-size:17px;line-height:1.4"><b>Penjejak kemajuan &amp; sijil</b><br><span style="color:#6E6E73;font-size:15px">Tandakan setiap latihan dan tuntut sijil anda.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">D</span>
+<span style="font-size:17px;line-height:1.4"><b>Penyelesaian masalah</b><br><span style="color:#6E6E73;font-size:15px">Simptom, punca dan pembetulan bila AutoCAD tidak buat apa yang anda mahu.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">E</span>
+<span style="font-size:17px;line-height:1.4"><b>Rubrik dan senarai semak</b><br><span style="color:#6E6E73;font-size:15px">Cara lukisan dimarkah, dan senarai semak kendiri.</span></span>
+</div>
+
+<div class="rv" style="display:flex;gap:18px;padding:18px 0;border-bottom:1px solid #D2D2D7">
+<span style="flex:0 0 28px;font-size:21px;font-weight:700;color:#0071E3">F</span>
+<span style="font-size:17px;line-height:1.4"><b>Ujian akhir mini</b><br><span style="color:#6E6E73;font-size:15px">20 soalan dan lukisan bermasa (Latihan 13).</span></span>
+</div>
+
+</div>
+</section>
+
+<!-- DOWNLOAD CTA -->
+<section id="muat-turun" style="background:#000000;color:#F5F5F7;text-align:center;padding:120px 22px 130px">
+<h2 class="zm" style="margin:0;font-size:clamp(48px,8vw,96px);font-weight:700;letter-spacing:-.03em;line-height:1">Muat turun. <span style="color:#2997FF">RM1 sahaja.</span></h2>
+<p class="rv" style="margin:18px 0 0;font-size:19px;color:#A1A1A6">PDF · 84 muka surat · 3.9 MB · Edisi Ke-2</p>
+<div class="rv" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px">
+<a href="assets/Modul_AutoCAD_2D_Edisi2.pdf" download="Modul_AutoCAD_2D_Edisi2_ZulkifliAhmad.pdf" target="_blank" rel="noopener" class="pill" style="background:#0071E3;color:#FFFFFF">Muat turun PDF</a>
+<a href="index.html#kursus" class="pill" style="border:1px solid #2997FF;color:#2997FF">Lihat modul lain</a>
+</div>
+<p class="rv" style="margin:36px auto 0;max-width:600px;font-size:15px;line-height:1.55;color:#86868B">Modul ini disediakan untuk berkongsi ilmu. Jika ia bermanfaat, mohon bayaran saguhati RM1 melalui kod QR di halaman ii modul. Terima kasih!</p>
+</section>
+
+<!-- KEEP EXPLORING -->
+<section style="background:#F5F5F7;padding:96px 22px">
+<div style="max-width:1024px;margin:0 auto">
+<h2 class="rv" style="margin:0 0 32px;font-size:clamp(32px,4vw,44px);font-weight:600;letter-spacing:-.01em">Teruskan meneroka.</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+<a class="rv" href="index.html#kursus" style="background:#FFFFFF;border-radius:22px;padding:32px;text-decoration:none;color:#1D1D1F;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:600;letter-spacing:.1em;color:#B64400">AKAN DATANG</span>
+<span style="font-size:24px;font-weight:600">Dari 2D ke 3D</span>
+<span style="font-size:15px;color:#6E6E73">Extrude, revolve dan keratan dalam kursus seterusnya.</span>
+</a>
+<a class="rv" href="nota.html#triz" style="background:#FFFFFF;border-radius:22px;padding:32px;text-decoration:none;color:#1D1D1F;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:600;letter-spacing:.1em;color:#0071E3">NOTA</span>
+<span style="font-size:24px;font-weight:600">TRIZ · Industrial Design</span>
+<span style="font-size:17px;color:#0066CC">Ketahui lebih lanjut ›</span>
+</a>
+<a class="rv" href="index.html#video" style="background:#FFFFFF;border-radius:22px;padding:32px;text-decoration:none;color:#1D1D1F;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:600;letter-spacing:.1em;color:#1D1D1F">VIDEO</span>
+<span style="font-size:24px;font-weight:600">[Siri Video 1]</span>
+<span style="font-size:17px;color:#0066CC">Ketahui lebih lanjut ›</span>
+</a>
+</div>
+</div>
+</section>
+
+<section style="text-align:center;padding:100px 22px">
+<p class="rv" style="margin:0;font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.02em">Lukis. Dimensi. Cetak.</p>
+</section>
+
+<footer style="background:#F5F5F7;font-size:12px;color:#6E6E73">
+<div style="max-width:980px;margin:0 auto;padding:20px 22px 24px;border-top:1px solid #D2D2D7">
+<p style="margin:0 0 10px;line-height:1.5">AutoCAD ialah tanda dagangan Autodesk, Inc. Modul ini bebas dan tidak bergabung dengan Autodesk. Semua dimensi dalam modul adalah dalam milimeter melainkan dinyatakan sebaliknya.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between">
+<span>Hak cipta © 2026 Ts. Dr. Zulkifli bin Ahmad @ Manap. UMPSA, Pekan, Pahang.</span>
+<a href="index.html" style="color:#424245;text-decoration:none">Kembali ke laman utama</a>
+</div>
+</div>
+</footer>
+</div>
+</body>
+</html>
