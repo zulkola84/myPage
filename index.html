@@ -19,6 +19,7 @@ a{color:#0066CC}a:hover{color:#0066CC}
 @supports (animation-timeline:view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.zm{animation:zin linear both;animation-timeline:view();animation-range:entry 0% cover 38%}}
 .hs{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 20px;scrollbar-width:none}.hs>*{scroll-snap-align:center}
 .bk{transition:transform .35s cubic-bezier(.2,.7,.2,1)}.bk:hover,.bk:focus-visible{transform:translateY(-12px)}
+.pc{transition:transform .35s cubic-bezier(.2,.7,.2,1)}.pc:hover{transform:translateY(-6px)}
 .pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;font-size:17px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -32,6 +33,7 @@ a{color:#0066CC}a:hover{color:#0066CC}
 <a href="index.html" style="color:#F5F5F7;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:-.01em">Dr. Zulkifli</a>
 <a href="modul.html" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Modul</a>
 <a href="nota.html" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Nota</a>
+<a href="#produk" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Produk</a>
 <a href="#video" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Video</a>
 <a href="#kursus" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Kursus</a>
 <a href="#pautan" style="color:#D2D2D7;text-decoration:none;padding:12px 4px">Pautan</a>
@@ -134,6 +136,151 @@ a{color:#0066CC}a:hover{color:#0066CC}
 <h3 style="margin:0;font-size:40px;font-weight:600;letter-spacing:-.01em">Bahan baharu, terus ke telefon.</h3>
 <p style="margin:10px 0 18px;font-size:19px">Sertai saluran Telegram untuk notifikasi.</p>
 <a href="#tentang" class="pill" style="background:#0071E3;color:#FFFFFF;font-size:15px;min-height:40px">Sertai [Telegram]</a>
+</div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="produk" style="background:#000000;color:#F5F5F7;padding:110px 0 120px;margin-top:12px">
+<div style="max-width:1120px;margin:0 auto;padding:0 22px">
+<p class="rv" style="margin:0;font-size:14px;font-weight:600;letter-spacing:.08em;color:#FF9F0A">PEMBANGUNAN PRODUK · PASUKAN DR. ZUL</p>
+<h2 class="rv" style="margin:12px 0 0;font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.025em;line-height:1.04">Dibina untuk bergerak.<br><span style="color:#86868B">Dibuat untuk memberi makna.</span></h2>
+<p class="rv" style="margin:20px 0 0;font-size:21px;line-height:1.45;color:#A1A1A6;max-width:640px">Sepuluh projek robotik dan peranti pintar, dari konsep ke CAD hingga prototaip yang berfungsi, dibangunkan di UMPSA.</p>
+<div class="rv" role="group" aria-label="Tapis kategori produk" style="display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 32px">
+
+<button type="button" data-pcat="all" aria-pressed="true" style="min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #F5F5F7;background:#F5F5F7;color:#000000">Semua (10)</button>
+
+<button type="button" data-pcat="servis" aria-pressed="false" style="min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #424245;background:transparent;color:#F5F5F7">Robot servis</button>
+
+<button type="button" data-pcat="didik" aria-pressed="false" style="min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #424245;background:transparent;color:#F5F5F7">Pendidikan</button>
+
+<button type="button" data-pcat="pintar" aria-pressed="false" style="min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #424245;background:transparent;color:#F5F5F7">IoT &amp; pintar</button>
+
+<button type="button" data-pcat="sukan" aria-pressed="false" style="min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;border:1px solid #424245;background:transparent;color:#F5F5F7">Sukan &amp; hiburan</button>
+
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px">
+
+<article class="pc" data-pcat="pintar" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-01.jpg" alt="Buddy Robot" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#30D158">01</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">IoT &amp; pintar</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Buddy Robot</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Robot teman meja sebesar tapak tangan berasaskan ESP32-S3, dengan muka OLED, pembesar suara, mikrofon dan sensor sentuh. Dipasang secara snap-fit tanpa skru.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="servis" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-02.jpg" alt="Delivery Robot" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#2997FF">02</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Robot servis</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Delivery Robot</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Troli servis dalaman autonomi dengan lampu status LED dan kepala paparan, dibangunkan daripada troli tiga tingkat biasa.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="sukan" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-03.jpg" alt="Mech-A-Tune" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#FF453A">03</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Sukan &amp; hiburan</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Mech-A-Tune</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Mesin pemain muzik mekanikal yang memenangi anugerah, dengan kawalan lagu boleh diprogram dan rangka modular.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="didik" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-04.jpg" alt="Casabot" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#FF453A">04</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Pendidikan</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Casabot</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Robot modular berangka aluminium yang dipasang sendiri oleh murid sekolah dan dipandu menggunakan gamepad.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="pintar" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-05.jpg" alt="Culigro" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#30D158">05</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">IoT &amp; pintar</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Culigro</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Taman akuatik pintar dalaman dengan sensor air dan tumbuhan, dipantau dari jauh melalui aplikasi IoT di telefon.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="sukan" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-06.jpg" alt="Spinshot" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#FF453A">06</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Sukan &amp; hiburan</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Spinshot</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Pelancar bola ping pong beroda rantai dengan kawalan aplikasi, rakan latihan yang sentiasa ada.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="servis" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-07.jpg" alt="Taqwa Token" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#30D158">07</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Robot servis</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Taqwa Token</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Robot tabung derma pengikut garisan yang bergerak ke arah jemaah, supaya mereka boleh menderma tanpa beralih tempat.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="servis" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-08.jpg" alt="PerkPal" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#64D2FF">08</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Robot servis</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">PerkPal</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Robot kafe pengikut garisan yang padat (maks. 500 × 400 mm) untuk menghantar makanan dan minuman dengan selamat di ruang sempit.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="didik" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-09.jpg" alt="Wrestletron" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#FF9F0A">09</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">Pendidikan</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">Wrestletron</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Kit latihan robot sumo mudah alih dalam beg kes, mengajar robotik melalui pertandingan di dalam kelas.</p>
+</div>
+</article>
+
+<article class="pc" data-pcat="pintar" style="background:#1D1D1F;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+<img src="assets/produk-10.jpg" alt="ThinkBin" loading="lazy" style="display:block;width:100%;aspect-ratio:596/315;object-fit:cover;background:#2C2C2E">
+<div style="padding:22px 24px 26px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:15px;font-weight:700;color:#2997FF">10</span>
+<span style="font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#2C2C2E;color:#D2D2D7">IoT &amp; pintar</span>
+</div>
+<h3 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em">ThinkBin</h3>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#A1A1A6">Tong kitar semula dengan kamera AI yang mengenal pasti logam, plastik, kaca dan kertas, mengasingkannya secara automatik dan merekod jumlahnya ke aplikasi Blynk.</p>
+</div>
+</article>
+
+</div>
 </div>
 </section>
 
@@ -431,10 +578,25 @@ a{color:#0066CC}a:hover{color:#0066CC}
 <p style="margin:0 0 12px;padding-bottom:14px;border-bottom:1px solid #D2D2D7;line-height:1.5">Bahan disediakan untuk tujuan pembelajaran. Anda boleh berkongsi dengan menyatakan sumber. Sila maklumkan sebarang kesilapan melalui e-mel.</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between">
 <span>Hak cipta © 2026 Ts. Dr. Zulkifli Ahmad. UMPSA, Pekan, Pahang.</span>
-<span><a href="modul.html" style="color:#424245;text-decoration:none">Modul</a> | <a href="nota.html" style="color:#424245;text-decoration:none">Nota</a> | <a href="#video" style="color:#424245;text-decoration:none">Video</a> | <a href="mailto:kifli@umpsa.edu.my" style="color:#424245;text-decoration:none">Hubungi</a></span>
+<span><a href="modul.html" style="color:#424245;text-decoration:none">Modul</a> | <a href="nota.html" style="color:#424245;text-decoration:none">Nota</a> | <a href="#produk" style="color:#424245;text-decoration:none">Produk</a> | <a href="#video" style="color:#424245;text-decoration:none">Video</a> | <a href="mailto:kifli@umpsa.edu.my" style="color:#424245;text-decoration:none">Hubungi</a></span>
 </div>
 </div>
 </footer>
 </div>
+<script>
+document.querySelectorAll('button[data-pcat]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var k = b.getAttribute('data-pcat');
+    document.querySelectorAll('button[data-pcat]').forEach(function (x) {
+      var on = x === b; x.setAttribute('aria-pressed', on);
+      x.style.background = on ? '#F5F5F7' : 'transparent'; x.style.color = on ? '#000000' : '#F5F5F7';
+      x.style.borderColor = on ? '#F5F5F7' : '#424245';
+    });
+    document.querySelectorAll('article[data-pcat]').forEach(function (a) {
+      a.style.display = (k === 'all' || a.getAttribute('data-pcat') === k) ? '' : 'none';
+    });
+  });
+});
+</script>
 </body>
 </html>
