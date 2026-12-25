@@ -18,6 +18,7 @@ a{color:#0066CC}a:hover{color:#0066CC}
 .pl{animation:pulse 2.4s ease-out infinite}
 @supports (animation-timeline:view()){.rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 28%}.zm{animation:zin linear both;animation-timeline:view();animation-range:entry 0% cover 38%}}
 .hs{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 24px 20px;scrollbar-width:none}.hs>*{scroll-snap-align:center}
+@keyframes slideL{from{transform:translateX(0)}to{transform:translateX(-50%)}}.trk{animation:slideL 60s linear infinite}.shf:hover .trk,.shf:focus-within .trk{animation-play-state:paused}
 .bk{transition:transform .35s cubic-bezier(.2,.7,.2,1)}.bk:hover,.bk:focus-visible{transform:translateY(-12px)}
 .gt{background:linear-gradient(90deg,#0071E3 0%,#7D3CF2 45%,#E5135C 80%,#FF7A00 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ci{transition:transform .3s}.ci:hover{transform:translateY(-4px) scale(1.04)}
@@ -371,7 +372,9 @@ a{color:#0066CC}a:hover{color:#0066CC}
 </div>
 
 <div style="position:relative;z-index:0">
-<div style="display:flex;align-items:flex-end;gap:22px;overflow-x:auto;padding:24px 18px 0;scrollbar-width:none">
+<div class="shf" style="overflow:hidden;padding:24px 0 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)">
+<div class="trk" style="display:flex;width:max-content">
+<div style="display:flex;align-items:flex-end;gap:22px;padding:0 22px 0 18px">
 
 <a class="bk" href="modul.html" target="_self" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
 <span style="position:relative;display:block;width:142px;height:210px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">
@@ -418,6 +421,56 @@ a{color:#0066CC}a:hover{color:#0066CC}
 <span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">Dari 2D ke 3D (akan datang)</span>
 </a>
 
+</div>
+<div aria-hidden="true" style="display:flex;align-items:flex-end;gap:22px;padding:0 22px 0 18px">
+
+<a class="bk" href="modul.html" target="_self" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
+<span style="position:relative;display:block;width:142px;height:210px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">
+<img src="assets/autocad-mockup.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+
+
+</span>
+<span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">AutoCAD Pelukisan 2D</span>
+</a>
+
+<a class="bk" href="https://drive.google.com/file/d/1hcKCPfUIjDK-KgMuw87Rzn6wCSv_JipJ/view?usp=share_link" target="_blank" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
+<span style="position:relative;display:block;width:150px;height:210px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">
+<img src="assets/modul3d-mockup.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+
+
+</span>
+<span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">Pemodelan 3D</span>
+</a>
+
+<a class="bk" href="https://drive.google.com/file/d/1SugDOZ4n1MjASG_d9hF2e1iALzEiG3Ib/view?usp=drivesdk" target="_blank" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
+<span style="position:relative;display:block;width:143px;height:210px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">
+<img src="assets/workbook-mockup.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+
+
+</span>
+<span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">Buku kerja 2D CAD</span>
+</a>
+
+<a class="bk" href="https://drive.google.com/file/d/1QpR0P9_xcjRFc7r5DkmCl-1rLXEgtm7Y/view?usp=share_link" target="_blank" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
+<span style="position:relative;display:block;width:143px;height:210px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">
+<img src="assets/robot-buddy-mockup.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+
+
+</span>
+<span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">Bina Robot Buddy</span>
+</a>
+
+<a class="bk" href="modul.html#kandungan" target="_self" style="flex:0 0 166px;display:flex;flex-direction:column;align-items:center;gap:24px;text-decoration:none;color:#1D1D1F">
+<span style="position:relative;display:block;width:150px;height:210px;border-radius:3px 8px 8px 3px;overflow:hidden;background:linear-gradient(150deg,#DDE3FF,#E9DEFF);box-shadow:0 14px 22px rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.12);filter:none">
+
+<span style="position:absolute;inset:0;padding:14px 12px 12px 16px;display:flex;flex-direction:column;justify-content:space-between;color:#1D1D1F"><span style="font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.8">AKAN DATANG</span><span style="font-size:15px;font-weight:700;line-height:1.15">Dari 2D ke 3D</span></span>
+<span style="position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18),rgba(0,0,0,0))"></span>
+</span>
+<span style="width:166px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;min-height:32px">Dari 2D ke 3D (akan datang)</span>
+</a>
+
+</div>
+</div>
 </div>
 <div style="height:16px;margin-top:-58px;border-radius:4px;background:linear-gradient(#FFFFFF,#E3E3E8);box-shadow:0 12px 18px rgba(0,0,0,.10),inset 0 -2px 0 rgba(0,0,0,.06);position:relative;z-index:-1"></div>
 <div style="height:44px"></div>
