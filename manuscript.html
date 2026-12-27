@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuscript Planner</title>
+<style>
+:root{--ink:#1d2329;--mute:#626d78;--line:#d9dde2;--bg:#eceef1;--card:#fff;--ok:#1d7a4a;--warn:#8a4b00;--warn-bg:#fff3df;
+ --brand:#FF6C00;--brand-ink:#fff;--deep:#2b2b2b;--tint:#fff1e6;--nav:#fff;--nav-ink:#1d2329;--navline:#FF6C00}
+body[data-mode=scopus]{--brand:#E9711C;--brand-ink:#fff;--deep:#1b3a57;--tint:#e7eef5;--nav:#1b3a57;--nav-ink:#fff;--navline:#E9711C}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;font:15px/1.5 "Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}
+/* website header */
+.site{display:flex;align-items:center;gap:24px;padding:0 28px;height:64px;background:var(--nav);color:var(--nav-ink);border-bottom:4px solid var(--navline);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.badge{width:34px;height:34px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font:700 20px Georgia,serif}
+body[data-mode=scopus] .badge{border-radius:50%;background:var(--brand)}
+.wm{font:700 22px Georgia,"Times New Roman",serif;letter-spacing:-.3px;color:var(--brand)}
+body[data-mode=scopus] .wm{color:#fff}
+.sub{font-size:12px;opacity:.7;border-left:1px solid currentColor;padding-left:10px;margin-left:2px}
+.links{display:flex;gap:18px;font-size:14px}
+.links a{color:inherit;text-decoration:none;opacity:.85}
+.links a:hover{opacity:1;text-decoration:underline}
+.modes{margin-left:auto;display:flex;gap:8px}
+.modebtn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;border:1.5px solid var(--line);background:#fff;color:#222;border-radius:8px;padding:5px 14px;cursor:pointer;font:600 14px "Helvetica Neue",Arial,sans-serif}
+.modebtn small{font-weight:400;font-size:11px;color:#666}
+.modebtn.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.modebtn.on small{color:#fff;opacity:.9}
+.hero{background:var(--deep);color:#fff;padding:22px 28px 24px}
+.hero .crumbs{font-size:12px;opacity:.7}
+.hero h1{margin:4px 0 2px;font:400 28px Georgia,serif}
+.hero p{margin:0;opacity:.85;max-width:760px}
+.hero .bar{width:60px;height:4px;background:var(--brand);margin-top:12px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:22px;padding:22px 28px;max-width:1500px;margin:0 auto}
+aside{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:4px;padding:14px;margin-bottom:14px}
+.panel h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--deep)}
+label{display:block;font-size:12.5px;color:var(--mute);margin:8px 0 3px}
+input[type=text],select,textarea,input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:80px;resize:vertical;font-size:13px}
+.drop{display:block;border:2px dashed var(--line);border-radius:6px;padding:16px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--brand);background:var(--tint);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:6px 11px}
+button:hover{border-color:var(--brand);color:var(--brand)}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700;width:100%;padding:11px}
+button.primary:hover{filter:brightness(.92);color:var(--brand-ink)}
+button.small{padding:2px 8px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper input{width:50px;text-align:center;padding:4px}
+.stepper button{padding:3px 9px}
+.status{font-size:12.5px;margin-top:8px;color:var(--mute)}
+.status.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{background:#eef0f3;border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mute)}
+.chip.k{background:var(--tint);color:var(--deep)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+/* planning board */
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.card.wide{grid-column:1/-1}
+.card>h3{margin:0;padding:9px 14px;font:700 12px "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#fff;background:var(--deep);display:flex;justify-content:space-between;align-items:center;border-left:5px solid var(--brand)}
+.card .cb{padding:10px 14px 12px}
+.card ul,.card ol{margin:0;padding-left:20px}
+.card li{margin:5px 0}
+.fi{outline:none;border-radius:3px;padding:0 2px}
+.fi:focus,.pt:focus,.ptitle:focus,.kwline:focus{background:var(--tint)}
+.kind{font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:var(--tint);color:var(--deep);border-radius:3px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.ref{font-size:12px;color:var(--brand);margin-left:4px;white-space:nowrap;font-weight:600}
+.len{font-size:11px;color:var(--mute);margin-left:6px}
+.len.bad{color:#c0392b}
+.tsel{cursor:pointer;list-style:none;margin:6px -6px;padding:6px 8px;border:1px solid transparent;border-radius:4px}
+.tsel:hover{background:var(--tint)}
+.tsel.sel{border-color:var(--brand);background:var(--tint)}
+.card ul.tl{padding-left:6px}
+.cbtns{display:flex;gap:6px;margin-top:8px}
+.x{border:0;background:none;color:var(--mute);padding:0 4px;font-size:15px}
+.x:hover{color:#c0392b}
+.tag{font-size:10px;background:#eef0f3;color:var(--mute);border-radius:3px;padding:0 5px;margin-left:5px;text-transform:uppercase;letter-spacing:.04em}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;margin-top:8px}
+.wnote{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:6px 10px;font-size:12.5px;margin-top:8px}
+/* paper */
+.paper{background:#fff;max-width:960px;margin:0 auto 24px;padding:0 0 40px;box-shadow:0 2px 14px rgba(0,0,0,.18);font-family:"Times New Roman",Times,Georgia,serif;color:#111}
+.jbar{background:var(--deep);color:#fff;padding:10px 44px;display:flex;justify-content:space-between;gap:12px;font:12px "Helvetica Neue",Arial,sans-serif;border-bottom:4px solid var(--brand)}
+.jbar b{font-size:14px;color:#fff}
+.pin{padding:0 44px}
+.atype{font:700 11px "Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--brand);margin:26px 0 6px}
+.ptitle{font:700 28px/1.2 "Helvetica Neue",Arial,sans-serif;margin:0 0 14px;outline:none;color:#111}
+.authors{font:600 16px "Helvetica Neue",Arial,sans-serif;margin:0}
+.affil,.corr{font:12.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:#444;margin:3px 0}
+.front{display:grid;grid-template-columns:200px 1fr;gap:26px;border-top:1px solid #222;border-bottom:1px solid #222;margin:18px 0;padding:14px 0}
+.front h5{margin:0 0 6px;font:700 11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;color:var(--deep);border-bottom:1px solid var(--line);padding-bottom:4px}
+.artinfo{font:12.5px/1.5 "Helvetica Neue",Arial,sans-serif;color:#333}
+.kwline{outline:none;display:block}
+.hlbox{background:var(--tint);border-left:5px solid var(--brand);padding:10px 16px;margin:0 0 18px}
+.hlbox h5{margin:0 0 4px;font:700 11px "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;color:var(--deep)}
+.hlbox ul{margin:0;padding-left:18px}
+.msec{margin-top:24px}
+.msec>.mh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--brand);margin-bottom:8px}
+.msec>.mh h2{margin:0;font:700 19px "Helvetica Neue",Arial,sans-serif;color:#111;padding-bottom:3px}
+.msec>.mh h2 span{color:var(--brand);margin-right:8px}
+.para{padding:10px 0 12px;border-bottom:1px dotted #bbb;font:14.5px/1.5 "Helvetica Neue",Arial,sans-serif}
+.para:last-child{border-bottom:0}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ph h4{margin:0;font:700 14.5px "Helvetica Neue",Arial,sans-serif;color:var(--deep)}
+.ph .num{color:var(--brand);margin-right:6px}
+.purpose{color:var(--mute);font-size:12.5px;margin:2px 0 6px;font-style:italic}
+.blk{margin:8px 0 0}
+.blk>b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin-bottom:2px}
+.para ul{margin:0;padding-left:20px}
+.para li{margin:3px 0}
+.pt{outline:none;border-radius:3px;padding:0 2px}
+.ideas li::marker{content:"💡 "}
+.tips li::marker{content:"✎ "}
+.refs{font:12.5px/1.5 "Helvetica Neue",Arial,sans-serif;columns:2;column-gap:28px;padding-left:20px;margin:6px 0}
+.decl{font:13px/1.5 "Helvetica Neue",Arial,sans-serif;margin:4px 0;padding-left:18px}
+.decl li{margin:2px 0}
+.check{max-width:960px;margin:0 auto 30px}
+.check ul{list-style:none;padding:0}
+.check li{padding:5px 0;border-bottom:1px solid #eef0f3}
+.check input{margin-right:8px;accent-color:var(--brand)}
+.empty{padding:60px 20px;text-align:center;color:var(--mute);background:#fff;border:1px solid var(--line)}
+.hide-src .ref{display:none}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.board{grid-template-columns:1fr}.links{display:none}.front{grid-template-columns:1fr}.refs{columns:1}.site{height:auto;flex-wrap:wrap;padding:8px 14px}.modes{margin-left:0}}
+@media print{.site,.hero,aside,.toolbar,.board,.check,.pbtn,.x,.stepper,.cbtns,.warn,.wnote{display:none!important}.layout{display:block;padding:0}.paper{box-shadow:none;margin:0;max-width:none}body{background:#fff}}
+
+.site .wm{font:700 20px Georgia,serif;color:inherit}
+body[data-mode=scopus] .wm{color:#fff}
+.links a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.modebtn.on,button.primary{background:var(--act);border-color:var(--act)}
+.ref,.num,.atype,.msec h2 span{color:var(--act)!important}
+button:hover{color:var(--act)}.modebtn.on:hover{color:#fff}
+button:disabled{opacity:.35;cursor:default}
+.au{border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin-bottom:8px}
+.auh{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.au textarea{min-height:64px}
+.ic{border:0;background:none;padding:4px 8px;font-size:15px}
+.ck{display:flex;gap:7px;align-items:center;color:var(--ink);font-size:13.5px}
+button.chip{border:0;padding:3px 10px;color:var(--deep);text-align:left}
+.sg{margin-top:5px}
+.board{margin:14px 0}
+#titles,#objectives{margin-bottom:14px}
+.card p{margin:4px 0 8px}
+.mute,.hint{color:var(--mute);font-size:13px}
+.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tc{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:6px}
+.tc:hover{color:var(--ink);background:var(--tint)}
+.tc.sel{border-color:var(--act);background:var(--tint);box-shadow:inset 0 0 0 1px var(--act)}
+.tt{font:700 16px/1.35 Georgia,serif}.why{font-size:12.5px;color:var(--mute)}
+.row{align-items:center}
+.objs{list-style:none;padding:0!important}
+.objs li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;margin:0!important}
+.on{flex:none;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.modebtn.on{width:auto;height:auto;display:flex;border-radius:8px}
+.ot{flex:1;outline:none;padding:3px 5px;border-radius:3px}.ot:focus,.pt:focus{background:var(--tint)}
+.ob{white-space:nowrap}
+mark{background:#fff0b8;color:inherit;border-radius:2px;padding:0 2px}
+.ptitle.none{color:#767676;font-weight:400}
+.msec h2{margin:0 0 6px;font:700 19px "Helvetica Neue",Arial,sans-serif;border-bottom:2px solid var(--brand);padding-bottom:3px}
+.para{padding:16px 0 18px}.para ol{margin:0;padding-left:24px}.para h4{margin:0;font-size:15px;color:var(--deep)}
+.para .tip{color:var(--mute)}
+.write{margin-top:12px;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:14px/1.5 "Helvetica Neue",Arial,sans-serif}
+.write label{margin:0 0 5px;font-size:13.5px;color:var(--ink)}.wc{color:var(--mute);margin-left:6px}
+.draft{font:15.5px/1.6 Georgia,serif!important;min-height:120px}
+.strong{border-color:var(--act);color:var(--act);font-weight:700}
+.write details{margin-top:8px}.write summary{cursor:pointer;font-size:13px}
+.diff{margin-top:6px;line-height:1.7}.diff del{background:#fde3e1;color:#8c1d14}.diff ins{background:#dcf3e4;color:#11573a;text-decoration:none}
+.final{display:none;white-space:pre-wrap;font:16px/1.65 "Times New Roman",serif}
+.drafts .guide .blk,.drafts .write,.drafts .guide .wnote{display:none}.drafts .final{display:block}
+.drafts .final:empty::before{content:"Not written yet.";color:#767676}
+.hlbox small{color:var(--mute)}.hlbox .bad{color:#b3261e}
+.wnote.top{margin:0 0 14px;font-size:14px}
+.check{margin-bottom:30px}
+aside .status b{color:var(--ink)}
+@media (max-width:1000px){.t3{grid-template-columns:1fr}.pin{padding:0 18px}.jbar{padding:10px 18px}.site{position:static}.layout{padding:14px}.layout>*{min-width:0}}
+@media print{#titles,#objectives,.guide,.write,.hlbox small,.wnote,.ptitle.none{display:none!important}.final{display:block!important}.final:empty{display:none!important}.para{border:0;padding:0 0 10px}.pin{padding:0}}
+.num{margin-right:7px}
+
+:root{--act:#b84a00}
+body[data-mode=conference]{--brand:#17989a;--act:#0b6668;--deep:#123f4a;--tint:#e4f3f3;--nav:#fff;--nav-ink:#1d2329;--navline:#17989a}
+.modes{flex-wrap:wrap}
+@media (max-width:1150px){.links{display:none}}
+@media (max-width:480px){.modebtn{padding:5px 9px}}
+
+.lang{margin-left:auto;display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.lang+.modes{margin-left:0}
+.langb{border:0;border-radius:0;padding:8px 12px;font-size:13px;font-weight:600;color:#222;background:#fff}
+.langb.on{background:var(--act);color:#fff}
+.st3 div{margin:3px 0}
+#promptText{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:280px;overflow:auto;background:#f7f8fa;border:1px solid var(--line);padding:8px;margin:6px 0 0}
+@media (max-width:1280px){.links{display:none}}
+@media (max-width:1000px){.lang{margin-left:0}}
+@media print{.lang{display:none}}
+.langb.on{width:auto;height:auto;border-radius:0;display:inline-block;flex:none}
+</style>
+</head>
+<body data-mode="elsevier">
+<nav class="site">
+  <div class="brand"><span class="wm">Manuscript Planner</span><span class="sub" id="modeName"></span></div>
+  <div class="links"><a href="#titles">Titles</a><a href="#objectives">Objectives</a><a href="#paper">Paper</a><a href="#check">Checklist</a></div>
+  <div class="lang" role="group" aria-label="Language / Bahasa"><button class="langb" data-l="bm" lang="ms">BM</button><button class="langb" data-l="en" lang="en">English</button></div>
+  <div class="modes">
+    <button class="modebtn" data-mode="elsevier"><span>Elsevier</span><small>High-quality journal</small></button>
+    <button class="modebtn" data-mode="scopus"><span>Scopus</span><small>Moderate journal</small></button>
+    <button class="modebtn" data-mode="conference"><span>Conference</span><small>Proceeding, short paper</small></button>
+  </div>
+</nav>
+<div class="hero"><h1>Plan the points. Write it in your own words.</h1>
+<p>Your objectives set the order of the paper. Each paragraph gives you short, simple sentences to build from, and a space to write your own.</p><div class="bar"></div></div>
+<div class="layout">
+<aside>
+  <div class="panel"><h2>Get your notes from an AI chat</h2><div class="status st3"><div>1. Copy the prompt and paste it at the end of the AI chat you already have for this paper.</div><div>2. Save the answer as literature.md.</div><div>3. Load the file below. Titles, gap, novelty, objectives, your methods and your results fill in by themselves.</div></div><div class="row"><button class="small strong" data-a="aip">Copy AI prompt</button><button class="small" data-a="aidl">Save prompt (.md)</button></div><details style="margin-top:8px"><summary>See the prompt</summary><pre id="promptText" class="noxl"></pre></details></div>
+  <div class="panel"><h2>Literature</h2>
+    <label class="drop" id="drop" for="file"><b>Click or drop literature.md here</b><br><small>The file is read only in your browser</small></label><input type="file" id="file" accept=".md,.markdown,.txt" hidden>
+    <details style="margin-top:8px"><summary>Or paste text</summary><textarea id="paste" aria-label="Paste your notes"></textarea><button id="usePaste" class="small">Use this text</button></details>
+    <div class="row"><button id="loadSample" class="small">Load sample</button><button id="dlTemplate" class="small">Download template</button></div>
+    <div class="status" id="status"></div></div>
+  <div class="panel"><h2>Key phrases</h2>
+    <div class="status">Titles and points are built from these. Check the ones taken from your notes.</div>
+    <label for="kT">Topic</label><input type="text" id="kT" placeholder="e.g. a bicycle helmet">
+    <label for="kF">Factor you change</label><input type="text" id="kF" placeholder="e.g. liner thickness and foam material"><div class="chips sg" id="sF"></div>
+    <label for="kR">Response you measure</label><input type="text" id="kR" placeholder="e.g. peak acceleration"><div class="chips sg" id="sR"></div>
+    <label for="kG">Gap: what earlier studies left out</label><input type="text" id="kG" placeholder="e.g. oblique impact"><div class="chips sg" id="sG"></div>
+    <label for="kN">Novelty: your new method or approach</label><input type="text" id="kN">
+    <label for="type">Study type</label><select id="type"><option value="sim">Simulation / FEA</option><option value="exp">Experimental</option><option value="ml">Machine learning</option><option value="rev">Review</option></select>
+    <label for="journal" id="jlab">Target journal (optional)</label><input type="text" id="journal"></div>
+  <button class="primary" id="gen" style="margin-bottom:14px">Generate plan</button>
+  <div class="panel"><h2>Authors</h2><div id="authors"></div><button class="small" data-a="aadd">+ Add author</button></div>
+  <div class="panel"><h2>Paragraphs</h2><div id="counts"></div><label for="ppp">Points per paragraph</label><input type="number" id="ppp" min="2" max="8"></div>
+  <div class="panel"><h2>My writing style</h2><label for="style">Paste one or two paragraphs you wrote yourself. They are added to the grammar-check prompt.</label><textarea id="style"></textarea>
+    <label for="spell">English spelling</label><select id="spell"><option value="uk">British English</option><option value="us">American English</option></select></div>
+</aside>
+<main>
+  <div class="toolbar"><button id="copyDraft">Copy my draft</button><button id="dlMd">Download plan (.md)</button><button id="savep">Save project</button><button id="openb" onclick="document.getElementById('openp').click()">Open project</button><input type="file" id="openp" accept=".json" hidden><button id="print">Print my draft</button><span class="sp"></span><label class="ck" style="margin:0"><input type="checkbox" id="hide"> Show my draft only</label><span class="hint" id="saved" role="status"></span></div>
+  <div id="out"><div class="empty">Load your literature file, check the key phrases, then press <b>Generate plan</b>.</div></div>
+</main></div>
+<script>
+/* ================= LANGUAGE ================= */
+let LANG='en';
+const D={
+/* objectives */
+'To develop a finite element model of {T}.':'Untuk membangunkan model unsur terhingga bagi {T}.','To check the model against [test data or published data].':'Untuk menyemak model dengan [test data or published data].','To determine the effect of {F} on the {R}, including {G}.':'Untuk menentukan kesan {F} terhadap {R}, termasuk {G}.','To recommend a suitable design for {T}.':'Untuk mencadangkan reka bentuk yang sesuai bagi {T}.',
+'To prepare the samples and test setup for {T}.':'Untuk menyediakan sampel dan susunan ujian bagi {T}.','To confirm that the measurements are repeatable.':'Untuk mengesahkan bahawa pengukuran boleh diulang.','To measure the effect of {F} on the {R}, including {G}.':'Untuk mengukur kesan {F} terhadap {R}, termasuk {G}.','To recommend practical settings for {T}.':'Untuk mencadangkan tetapan praktikal bagi {T}.',
+'To prepare the dataset and train a model for {T}.':'Untuk menyediakan set data dan melatih model bagi {T}.','To test the model on unseen data.':'Untuk menguji model dengan data yang belum pernah digunakan.','To identify how {F} influence the {R}, including {G}.':'Untuk mengenal pasti pengaruh {F} terhadap {R}, termasuk {G}.','To recommend how the model can be used for {T}.':'Untuk mencadangkan cara model boleh digunakan bagi {T}.',
+'To collect published studies on {T}.':'Untuk mengumpul kajian yang telah diterbitkan tentang {T}.','To screen the studies and appraise their quality.':'Untuk menyaring kajian dan menilai kualitinya.','To compare the evidence on {F} and the {R}, including {G}.':'Untuk membandingkan bukti tentang {F} dan {R}, termasuk {G}.','To propose a research agenda for {T}.':'Untuk mencadangkan agenda penyelidikan bagi {T}.',
+/* stages */
+'Build the model':'Bina model','Check the model':'Semak model','Study the effect':'Kaji kesan','Recommend':'Cadangan','Prepare and set up':'Penyediaan dan susunan ujian','Check the measurements':'Semak pengukuran','Test the effect':'Uji kesan','Prepare data and model':'Sediakan data dan model','Test on unseen data':'Uji dengan data baharu','Find what matters':'Cari faktor penting','Search the literature':'Cari literatur','Screen and appraise':'Saring dan nilai','Compare the evidence':'Bandingkan bukti','Set the agenda':'Tetapkan agenda',
+/* intro */
+'{T} is important because [main reason].':'{T} penting kerana [main reason].','It is used in [application or industry].':'Ia digunakan dalam [application or industry].','A common problem is [the problem you want to solve].':'Masalah yang biasa berlaku ialah [the problem you want to solve].','This problem matters because [effect on users, cost or safety].':'Masalah ini penting kerana [effect on users, cost or safety].','For this reason, {T} needs further study.':'Oleh itu, {T} perlu dikaji dengan lebih lanjut.',
+'Earlier studies used different methods to study {T}.':'Kajian lepas menggunakan pelbagai kaedah untuk mengkaji {T}.','Most of them focused on [main focus of earlier work].':'Kebanyakannya memberi tumpuan kepada [main focus of earlier work].','However, some studies did not include {G}.':'Namun, sebahagian kajian tidak mengambil kira {G}.','This makes it difficult to [what we still cannot know].':'Hal ini menyukarkan usaha untuk [what we still cannot know].','Therefore, the first step is to prepare a suitable {M}.':'Oleh itu, langkah pertama ialah menyediakan {M} yang sesuai.',
+'The results of a {M} are useful only when they can be trusted.':'Hasil daripada {M} hanya berguna apabila ia boleh dipercayai.','Some studies checked their work against [test data or published data].':'Sebahagian kajian menyemak hasil mereka dengan [test data or published data].','Other studies gave little detail about [the check that was missing].':'Kajian lain kurang menerangkan tentang [the check that was missing].','For this reason, this study checks the {M} before using it further.':'Oleh itu, kajian ini menyemak {M} sebelum menggunakannya dengan lebih lanjut.','This check supports the next objective.':'Semakan ini menyokong objektif seterusnya.',
+'{F} can change the {R}.':'{F} boleh mengubah {R}.','Earlier studies reported that [trend found by others].':'Kajian lepas melaporkan bahawa [trend found by others].','However, the effect of {G} is still not clear.':'Namun, kesan {G} masih belum jelas.','The studies also differ in [test condition, range or method].':'Kajian tersebut juga berbeza dari segi [test condition, range or method].','Therefore, this study examines {F} one step at a time.':'Oleh itu, kajian ini meneliti {F} langkah demi langkah.',
+'Users of {T} need clear and simple guidance.':'Pengguna {T} memerlukan panduan yang jelas dan mudah.','Current practice is mostly based on [current practice].':'Amalan semasa kebanyakannya berdasarkan [current practice].','Few studies turn their results into direct recommendations.':'Tidak banyak kajian yang menukar hasilnya kepada cadangan yang jelas.','This study uses its findings to suggest [type of guidance].':'Kajian ini menggunakan dapatannya untuk mencadangkan [type of guidance].',
+'This study aims to {V} {T}.':'Kajian ini bertujuan untuk {V} {T}.','The main gap is that some earlier studies left out {G}.':'Jurang utama ialah sebahagian kajian lepas tidak mengambil kira {G}.','The new part of this study is a {N} that includes {G}.':'Bahagian baharu kajian ini ialah {N} yang mengambil kira {G}.','The objectives are carried out in order, and each one supports the next.':'Objektif dijalankan mengikut turutan, dan setiap satu menyokong objektif berikutnya.',
+/* method */
+'This study was carried out in {NOBJ} steps, one for each objective.':'Kajian ini dijalankan dalam {NOBJ} langkah, satu bagi setiap objektif.','Each step used the output of the step before it.':'Setiap langkah menggunakan hasil daripada langkah sebelumnya.','Figure [no.] shows the overall process.':'Rajah [no.] menunjukkan keseluruhan proses.','The work was done using [software or equipment, with version].':'Kerja ini dijalankan menggunakan [software or equipment, with version].',
+'The geometry of {T} was created in [CAD software].':'Geometri {T} dibina dalam [CAD software].','The main dimensions were [dimensions with units].':'Dimensi utama ialah [dimensions with units].','The material was modelled as [material model].':'Bahan dimodelkan sebagai [material model].','The material properties were taken from [source].':'Sifat bahan diambil daripada [source].','The model was meshed with [element type] elements of [size] mm.':'Model dijaring menggunakan unsur [element type] bersaiz [size] mm.','The boundary conditions were [supports and loads].':'Keadaan sempadan ialah [supports and loads].',
+'A mesh convergence study was done using [number] mesh sizes.':'Kajian penumpuan jaringan dijalankan menggunakan [number] saiz jaringan.','The mesh was accepted when the {R} changed by less than [value]%.':'Jaringan diterima apabila {R} berubah kurang daripada [value]%.','The model results were then compared with [test data or published data].':'Hasil model kemudian dibandingkan dengan [test data or published data].','The difference was calculated as a percentage error.':'Perbezaan dikira sebagai peratus ralat.',
+'The checked model was used to study {F}.':'Model yang telah disemak digunakan untuk mengkaji {F}.','The values were changed from [lowest] to [highest].':'Nilai diubah daripada [lowest] kepada [highest].','Only one factor was changed at a time.':'Hanya satu faktor diubah pada satu masa.','{G} was included by [how it was applied].':'{G} diambil kira dengan [how it was applied].','The {R} was recorded at [location or time].':'{R} direkodkan pada [location or time].',
+'The results of all cases were compared using [criterion].':'Hasil semua kes dibandingkan menggunakan [criterion].','A case was accepted when [limit or rule].':'Sesuatu kes diterima apabila [limit or rule].','The best case was chosen based on [reason].':'Kes terbaik dipilih berdasarkan [reason].',
+'The samples were made from [material].':'Sampel dibuat daripada [material].','Each sample measured [dimensions with units].':'Setiap sampel berukuran [dimensions with units].','A total of [number] samples were prepared.':'Sebanyak [number] sampel disediakan.','The test was set up using [machine or sensor].':'Ujian disusun menggunakan [machine or sensor].','The setup is shown in Figure [no.].':'Susunan ujian ditunjukkan dalam Rajah [no.].','The sensors were calibrated using [method].':'Penderia ditentukur menggunakan [method].','Each test was repeated [number] times.':'Setiap ujian diulang [number] kali.','The variation between repeats was calculated.':'Variasi antara ulangan dikira.','A test was repeated when the variation was above [value]%.':'Ujian diulang apabila variasi melebihi [value]%.','The tests were done to study {F}.':'Ujian dijalankan untuk mengkaji {F}.','The values were set at [levels].':'Nilai ditetapkan pada [levels].','The {R} was measured using [instrument].':'{R} diukur menggunakan [instrument].','The data were analysed using [statistical test] at a significance level of [value].':'Data dianalisis menggunakan [statistical test] pada aras keertian [value].','The results of all conditions were compared using [criterion].':'Hasil semua keadaan dibandingkan menggunakan [criterion].','The best condition was chosen based on [reason].':'Keadaan terbaik dipilih berdasarkan [reason].','The recommendation applies only to the range tested in this study.':'Cadangan ini hanya sah untuk julat yang diuji dalam kajian ini.',
+'The dataset was obtained from [source].':'Set data diperoleh daripada [source].','It contains [number] samples and [number] features.':'Ia mengandungi [number] sampel dan [number] ciri.','The data were cleaned by [steps].':'Data dibersihkan dengan [steps].','The data were split into training, validation and test sets.':'Data dibahagikan kepada set latihan, pengesahan dan ujian.','The model was trained using [algorithm and settings].':'Model dilatih menggunakan [algorithm and settings].','The model was tested on data that were not used in training.':'Model diuji dengan data yang tidak digunakan semasa latihan.','The performance was measured using [metrics].':'Prestasi diukur menggunakan [metrics].','The model was compared with [baseline model].':'Model dibandingkan dengan [baseline model].','The test was repeated using [number]-fold cross-validation.':'Ujian diulang menggunakan pengesahan silang [number] lipatan.','The trained model was used to study {F}.':'Model yang telah dilatih digunakan untuk mengkaji {F}.','The importance of each feature was found using [method].':'Kepentingan setiap ciri ditentukan menggunakan [method].','{G} was included by [how it was added to the data].':'{G} diambil kira dengan [how it was added to the data].','The change in the {R} was then recorded.':'Perubahan {R} kemudian direkodkan.','The final model was chosen based on [criterion].':'Model akhir dipilih berdasarkan [criterion].','Its prediction time and data needs were recorded.':'Masa ramalan dan keperluan datanya direkodkan.','The conditions in which the model can be used were listed.':'Keadaan yang sesuai untuk menggunakan model disenaraikan.',
+'The search was done in [databases].':'Carian dijalankan dalam [databases].','The keywords were [keywords].':'Kata kunci ialah [keywords].','Studies published from [year] to [year] were included.':'Kajian yang diterbitkan dari [year] hingga [year] dimasukkan.','The last search was done on [date].':'Carian terakhir dibuat pada [date].','Duplicate records were removed first.':'Rekod berulang dibuang terlebih dahulu.','The titles and abstracts were screened by [number] reviewers.':'Tajuk dan abstrak disaring oleh [number] penilai.','The full texts were checked using the inclusion criteria.':'Teks penuh disemak menggunakan kriteria kemasukan.','The quality of each study was assessed using [tool].':'Kualiti setiap kajian dinilai menggunakan [tool].','Data on {F} were taken from each study.':'Data tentang {F} diambil daripada setiap kajian.','The studies were grouped by [theme].':'Kajian dikumpulkan mengikut [theme].','Studies that included {G} were marked separately.':'Kajian yang mengambil kira {G} ditandakan secara berasingan.','The findings on the {R} were compared between groups.':'Dapatan tentang {R} dibandingkan antara kumpulan.','The missing topics were listed from the comparison.':'Topik yang belum dikaji disenaraikan daripada perbandingan tersebut.','They were ranked based on [criterion].':'Topik itu disusun mengikut [criterion].','The highest ranked topics formed the research agenda.':'Topik teratas menjadi agenda penyelidikan.',
+/* results */
+'The final model had [number] elements and [number] nodes.':'Model akhir mempunyai [number] unsur dan [number] nod.','Figure [no.] shows the {R} for the reference case.':'Rajah [no.] menunjukkan {R} bagi kes rujukan.','The highest value was [value with unit] at [location].':'Nilai tertinggi ialah [value with unit] di [location].','This location was expected because [reason].':'Lokasi ini dijangka kerana [reason].','The {R} changed by only [value]% after the mesh was refined.':'{R} berubah hanya [value]% selepas jaringan diperhalus.','The selected mesh size was therefore [size] mm.':'Oleh itu, saiz jaringan yang dipilih ialah [size] mm.','The model differed from [reference data] by [value]%.':'Model berbeza daripada [reference data] sebanyak [value]%.','This difference may come from [reason].':'Perbezaan ini mungkin berpunca daripada [reason].','The model was therefore suitable for the next objective.':'Oleh itu, model sesuai digunakan untuk objektif seterusnya.',
+'A total of [number] samples were tested successfully.':'Sebanyak [number] sampel berjaya diuji.','Table [no.] shows the measured properties.':'Jadual [no.] menunjukkan sifat yang diukur.','The average {R} was [value with unit].':'Purata {R} ialah [value with unit].','[Number] samples were removed because [reason].':'[Number] sampel dikeluarkan kerana [reason].','The variation between repeated tests was [value]%.':'Variasi antara ujian berulang ialah [value]%.','This shows that the measurements were [consistent or not consistent].':'Ini menunjukkan bahawa pengukuran [consistent or not consistent].','The largest variation was found in [condition].':'Variasi terbesar didapati pada [condition].','This may be due to [reason].':'Hal ini mungkin disebabkan oleh [reason].',
+'The final dataset had [number] samples after cleaning.':'Set data akhir mempunyai [number] sampel selepas dibersihkan.','Table [no.] shows the main features.':'Jadual [no.] menunjukkan ciri utama.','The training loss became stable after [number] epochs or iterations.':'Kehilangan latihan menjadi stabil selepas [number] epok atau lelaran.','The selected settings were [settings].':'Tetapan yang dipilih ialah [settings].','The model reached [metric and value] on the test set.':'Model mencapai [metric and value] pada set ujian.','The baseline model reached [metric and value].':'Model asas mencapai [metric and value].','The difference between training and test results was [value].':'Perbezaan antara hasil latihan dan ujian ialah [value].','This shows that the model [did or did not] overfit.':'Ini menunjukkan bahawa model [did or did not] terlebih padan.',
+'The search found [number] records.':'Carian menemui [number] rekod.','After duplicates were removed, [number] records remained.':'Selepas rekod berulang dibuang, [number] rekod kekal.','Most studies were published between [year] and [year].':'Kebanyakan kajian diterbitkan antara [year] dan [year].','A total of [number] studies met the criteria.':'Sebanyak [number] kajian memenuhi kriteria.','[Number] studies were rated as high quality.':'[Number] kajian dinilai berkualiti tinggi.','The most common weakness was [weakness].':'Kelemahan yang paling biasa ialah [weakness].',
+'The {R} [increased or decreased] when [factor] changed from [value] to [value].':'{R} [increased or decreased] apabila [factor] berubah daripada [value] kepada [value].','The change was [value]%.':'Perubahan itu ialah [value]%.','The strongest effect came from [factor].':'Kesan paling ketara datang daripada [factor].','When {G} was included, the {R} changed by [value]%.':'Apabila {G} diambil kira, {R} berubah sebanyak [value]%.','This happened because [physical or logical reason].':'Hal ini berlaku kerana [physical or logical reason].',
+'The best result was obtained when [setting or design].':'Hasil terbaik diperoleh apabila [setting or design].','This choice gave [benefit] but also [drawback].':'Pilihan ini memberikan [benefit] tetapi juga [drawback].','It can be used by [user] to [purpose].':'Ia boleh digunakan oleh [user] untuk [purpose].','It is suitable only for [range or condition].':'Ia hanya sesuai untuk [range or condition].',
+'The results of all objectives show that [main message].':'Hasil semua objektif menunjukkan bahawa [main message].','The findings agree with [earlier study] on [point].':'Dapatan ini selari dengan [earlier study] tentang [point].','They differ from [earlier study] because [reason].':'Dapatan ini berbeza daripada [earlier study] kerana [reason].','One limitation is that [limitation].':'Satu batasan ialah [limitation].','This limitation may cause the {R} to be [higher or lower] than the real value.':'Batasan ini mungkin menyebabkan {R} [higher or lower] daripada nilai sebenar.',
+/* part 2 */
+'Another group of studies looked at [second theme].':'Sekumpulan kajian lain meneliti [second theme].','They found that [finding].':'Mereka mendapati bahawa [finding].','Compared with the first group, they used [different method].':'Berbanding kumpulan pertama, mereka menggunakan [different method].','This difference shows that [what is still not settled].':'Perbezaan ini menunjukkan bahawa [what is still not settled].','The detailed settings for this step are given in Table [no.].':'Tetapan terperinci bagi langkah ini diberikan dalam Jadual [no.].','The value of [setting] was chosen because [reason].':'Nilai [setting] dipilih kerana [reason].','It was assumed that [assumption].':'Diandaikan bahawa [assumption].','This assumption is acceptable because [reason].':'Andaian ini boleh diterima kerana [reason].','This result can be explained by [reason].':'Hasil ini boleh dijelaskan oleh [reason].','It agrees with [earlier study], who reported [finding].':'Ia selari dengan [earlier study] yang melaporkan [finding].','It differs from [earlier study] because [reason].':'Ia berbeza daripada [earlier study] kerana [reason].','This finding is needed for the next step because [link].':'Dapatan ini diperlukan untuk langkah seterusnya kerana [link].',
+/* abstract, conclusion */
+'However, some earlier studies did not include {G}.':'Namun, sebahagian kajian lepas tidak mengambil kira {G}.','The results show that the {R} [increased or decreased] by [value]%.':'Hasil menunjukkan bahawa {R} [increased or decreased] sebanyak [value]%.','These findings can help [user] to [purpose].':'Dapatan ini boleh membantu [user] untuk [purpose].','The work is limited to [range or condition].':'Kajian ini terhad kepada [range or condition].','This study aimed to {V} {T}.':'Kajian ini telah dijalankan untuk {V} {T}.','The new contribution of this study is [what is new].':'Sumbangan baharu kajian ini ialah [what is new].','It includes {G}, which some earlier studies left out.':'Ia mengambil kira {G} yang tidak dikaji dalam sebahagian kajian lepas.','The findings can help [user] to [purpose].':'Dapatan ini boleh membantu [user] untuk [purpose].','This study is limited by [main limitation].':'Kajian ini terhad oleh [main limitation].','The results are valid only for [range or condition].':'Hasil ini hanya sah untuk [range or condition].','Future work should include [next step].':'Kajian akan datang perlu merangkumi [next step].','It should also test [condition not covered here].':'Ia juga perlu menguji [condition not covered here].','It is recommended that [clear recommendation].':'Adalah dicadangkan supaya [clear recommendation].',
+/* steps */
+'the model was built':'model dibina','the samples and setup were prepared':'sampel dan susunan ujian disediakan','the data and model were prepared':'data dan model disediakan','the studies were collected':'kajian dikumpulkan','the model was checked':'model disemak','the measurements were checked':'pengukuran disemak','the model was tested on unseen data':'model diuji dengan data baharu','the studies were screened':'kajian disaring','the effect of {F} was studied':'kesan {F} dikaji','the effect of {F} was measured':'kesan {F} diukur','the role of {F} was examined':'peranan {F} diteliti','the evidence was compared':'bukti dibandingkan','a design was recommended':'reka bentuk dicadangkan','practical settings were recommended':'tetapan praktikal dicadangkan','the use of the model was discussed':'penggunaan model dibincangkan','a research agenda was proposed':'agenda penyelidikan dicadangkan',
+/* ideas and tips */
+'Start with the real problem, then narrow down to your topic.':'Mulakan dengan masalah sebenar, kemudian fokus kepada topik anda.','Use one strong fact with a citation.':'Guna satu fakta kukuh dengan rujukan.','Group earlier studies by method, not one by one.':'Kumpulkan kajian lepas mengikut kaedah, bukan satu per satu.','Show what they could do first, then what they left out.':'Tunjukkan dahulu apa yang mereka capai, kemudian apa yang tertinggal.','Explain why trust in the result matters.':'Terangkan mengapa hasil perlu boleh dipercayai.','Compare how others checked their work.':'Bandingkan cara kajian lain menyemak hasil mereka.','State the known trend first, then the part that is unclear.':'Nyatakan dahulu trend yang diketahui, kemudian bahagian yang belum jelas.','Show where earlier studies disagree.':'Tunjukkan di mana kajian lepas tidak sependapat.','Say who needs the answer.':'Nyatakan siapa yang memerlukan jawapannya.','Link the gap to a real decision.':'Kaitkan jurang dengan keputusan sebenar.','Repeat the objectives in the same order as the paragraphs above.':'Ulang objektif mengikut turutan perenggan di atas.','Say what is new in one sentence.':'Nyatakan perkara baharu dalam satu ayat.','Use a flowchart with one box for each objective.':'Guna carta alir dengan satu kotak bagi setiap objektif.','Put properties and dimensions in a table.':'Letakkan sifat dan dimensi dalam jadual.','Add one clear figure.':'Tambah satu rajah yang jelas.','State the acceptance limit before you give the result.':'Nyatakan had penerimaan sebelum memberi hasil.','Use a table to list all cases.':'Guna jadual untuk menyenaraikan semua kes.','Explain why the range was chosen.':'Terangkan mengapa julat itu dipilih.','State the rule used to choose the best case.':'Nyatakan peraturan untuk memilih kes terbaik.','Show one figure of the reference case.':'Tunjukkan satu rajah bagi kes rujukan.','Show the comparison in one graph or table.':'Tunjukkan perbandingan dalam satu graf atau jadual.','Give the trend first, then the number, then the reason.':'Beri trend dahulu, kemudian nilai, kemudian sebab.','Use the same scale in all graphs.':'Guna skala yang sama dalam semua graf.','Compare benefit and drawback in the same paragraph.':'Bandingkan kelebihan dan kekurangan dalam perenggan yang sama.','Connect the objectives into one story.':'Hubungkan semua objektif menjadi satu cerita.','Compare with two or three earlier studies.':'Bandingkan dengan dua atau tiga kajian lepas.','Compare with one or two earlier studies.':'Bandingkan dengan satu atau dua kajian lepas.','One or two sentences for each part.':'Satu atau dua ayat bagi setiap bahagian.','Use your main number.':'Guna nilai utama anda.','Answer the objectives in the same order.':'Jawab objektif mengikut turutan yang sama.','Use only results already shown.':'Guna hasil yang telah ditunjukkan sahaja.','Say what is new in one clear sentence.':'Nyatakan perkara baharu dalam satu ayat yang jelas.','Choose the two most important limits only.':'Pilih dua batasan paling penting sahaja.','Link each next step to a limitation.':'Kaitkan setiap langkah seterusnya dengan satu batasan.','Give one clear recommendation.':'Beri satu cadangan yang jelas.','Use this paragraph for detail or comparison.':'Guna perenggan ini untuk perincian atau perbandingan.',
+'Q1: support the gap with recent papers and explain why it matters.':'Q1: sokong jurang dengan kajian terkini dan terangkan kepentingannya.','Keep it short: context, gap, aim.':'Ringkaskan: konteks, jurang, tujuan.','Conference: use about half a page to one page, and check the template.':'Konferens: guna kira-kira setengah hingga satu muka surat, dan semak templat.','Q1: give versions, settings and sources so that others can repeat the work.':'Q1: beri versi, tetapan dan sumber supaya orang lain boleh mengulang kajian.','Give enough detail to repeat the work.':'Beri perincian yang cukup untuk mengulang kajian.','Conference: keep the main settings only, in one table or figure.':'Konferens: kekalkan tetapan utama sahaja, dalam satu jadual atau rajah.','Q1: add error or statistics, and explain the reason behind each trend.':'Q1: tambah ralat atau statistik, dan terangkan sebab bagi setiap trend.','Use one main point and one figure or table.':'Guna satu isi utama dan satu rajah atau jadual.','Conference: comparing with one or two earlier studies is enough here.':'Konferens: perbandingan dengan satu atau dua kajian lepas sudah memadai.','Q1: do not claim more than the results show.':'Q1: jangan membuat dakwaan melebihi hasil kajian.','Keep it linked to the aim.':'Pastikan ia berkait dengan tujuan.','Conference: one short paragraph is enough.':'Konferens: satu perenggan pendek sudah memadai.','Q1: 150 to 250 words, no citations. Check the journal limit.':'Q1: 150 hingga 250 patah perkataan, tanpa rujukan. Semak had jurnal.','150 to 250 words is common. Check the journal limit.':'150 hingga 250 patah perkataan adalah biasa. Semak had jurnal.','Conference: abstracts are often shorter. Check the template.':'Konferens: abstrak biasanya lebih pendek. Semak templat.',
+/* slots */
+'Background and problem':'Latar belakang dan masalah','Aim, novelty and objectives':'Tujuan, kebaharuan dan objektif','Overall process':'Keseluruhan proses','Overall discussion and limitations':'Perbincangan keseluruhan dan batasan','Answer to the objectives':'Jawapan kepada objektif','Contribution':'Sumbangan','Limitations':'Batasan','Future work':'Kajian akan datang','Background and gap':'Latar belakang dan jurang','Aim and method':'Tujuan dan kaedah','Main results':'Hasil utama','Meaning':'Makna',
+/* gap, novelty, highlights */
+'Few studies have examined {G} together with {F} in {T}.':'Tidak banyak kajian yang meneliti {G} bersama {F} dalam {T}.','This study includes {G}, which some earlier studies left out.':'Kajian ini mengambil kira {G} yang tidak dikaji dalam sebahagian kajian lepas.','It uses a {N} to relate {F} to the {R}.':'Ia menggunakan {N} untuk menghubungkan {F} dengan {R}.','It gives practical guidance for {T}.':'Ia memberikan panduan praktikal bagi {T}.',
+'A finite element model of {T} was developed':'Model unsur terhingga bagi {T} dibangunkan','Samples and a test setup for {T} were prepared':'Sampel dan susunan ujian bagi {T} disediakan','A machine-learning model for {T} was trained':'Model pembelajaran mesin bagi {T} dilatih','Published studies on {T} were collected':'Kajian terbitan tentang {T} dikumpulkan','The model differed from [reference data] by [value]%':'Model berbeza daripada [reference data] sebanyak [value]%','Repeated tests varied by [value]%':'Ujian berulang berbeza sebanyak [value]%','The model reached [metric and value] on unseen data':'Model mencapai [metric and value] pada data baharu','[Number] studies met the quality criteria':'[Number] kajian memenuhi kriteria kualiti','The {R} changed by [value]% when [factor] changed':'{R} berubah [value]% apabila [factor] berubah','[Best setting] is recommended for {T}':'[Best setting] dicadangkan bagi {T}',
+/* titles */
+'Effect of {G} on the {R} of {T}: a {S}':'Kesan {G} terhadap {R} bagi {T}: {S}','{T} with {G}: a {S} of {R}':'{T} dengan {G}: {S} tentang {R}','{N} for {T}: linking {F} to {R}':'{N} bagi {T}: hubungan {F} dengan {R}','{N} to relate {F} to {R} in {T}':'{N} untuk menghubungkan {F} dengan {R} dalam {T}','Combined effect of {J} on the {R} of {T}':'Kesan gabungan {J} terhadap {R} bagi {T}','Influence of {F} on the {R} of {T}, including {G}: a {S}':'Pengaruh {F} terhadap {R} bagi {T}, termasuk {G}: {S}','{T}: a review of the missing evidence on {G}':'{T}: ulasan tentang kekurangan bukti bagi {G}','What is known about {G} in {T}? A review':'Apakah yang diketahui tentang {G} dalam {T}? Satu ulasan','{N} of {T}: evidence on {J}':'{N} bagi {T}: bukti tentang {J}','{T}: a structured comparison of evidence on {F}':'{T}: perbandingan berstruktur tentang bukti {F}','{R} in {T}: a review of {J}':'{R} dalam {T}: ulasan tentang {J}','From {F} to {G} in {T}: a review and research agenda':'Daripada {F} kepada {G} dalam {T}: ulasan dan agenda penyelidikan',
+'Earlier studies left out {G}. This title puts that gap first.':'Kajian lepas tidak mengambil kira {G}. Tajuk ini mendahulukan jurang tersebut.','The new part is the {N}. This title puts your approach first.':'Bahagian baharu ialah {N}. Tajuk ini mendahulukan pendekatan anda.','This title joins {F} with {G} in one study.':'Tajuk ini menggabungkan {F} dengan {G} dalam satu kajian.','Suggested by AI from your papers.':'Dicadangkan oleh AI daripada kertas anda.',
+'Gap':'Jurang','Novelty':'Kebaharuan','Gap + novelty':'Jurang + kebaharuan',
+/* checklist and declarations */
+'Title states the topic, the factor and the result':'Tajuk menyatakan topik, faktor dan hasil','Highlights: 3 to 5 bullets, each at most 85 characters':'Highlights: 3 hingga 5 isi, setiap satu maksimum 85 aksara','Abstract has no citations and fits the word limit':'Abstrak tiada rujukan dan menepati had perkataan','Gap is supported by recent references':'Jurang disokong oleh rujukan terkini','Novelty is checked against the closest earlier study':'Kebaharuan telah dibandingkan dengan kajian lepas yang paling hampir','Introduction, Methodology and Results follow the same objective order':'Pengenalan, Metodologi dan Keputusan mengikut turutan objektif yang sama','Model, test or data is checked, and the error is reported':'Model, ujian atau data telah disemak, dan ralat dilaporkan','All [blanks] are replaced with real values':'Semua [tempat kosong] diganti dengan nilai sebenar','All figures and tables are cited in order':'Semua rajah dan jadual dirujuk mengikut turutan','References match the journal style':'Rujukan mengikut gaya jurnal','AI use is declared if the journal requires it':'Penggunaan AI diisytiharkan jika jurnal memerlukannya','Similarity report checked':'Laporan persamaan telah disemak','Journal is active in the Scopus Sources list':'Jurnal aktif dalam senarai Scopus Sources','Title matches the content':'Tajuk sepadan dengan kandungan','Abstract fits the word limit':'Abstrak menepati had perkataan','Method can be repeated':'Kaedah boleh diulang','Figures and tables are readable and cited':'Rajah dan jadual jelas serta dirujuk dalam teks','Conclusion answers the objectives':'Kesimpulan menjawab objektif','Similarity is within the journal limit':'Peratus persamaan dalam had jurnal','Paper fits the page limit in the conference template':'Kertas menepati had muka surat dalam templat konferens','Title is short and matches the content':'Tajuk pendek dan sepadan dengan kandungan','One clear message, supported by one or two main figures':'Satu mesej jelas, disokong oleh satu atau dua rajah utama','Analysis is checked against one or two earlier studies':'Analisis disemak dengan satu atau dua kajian lepas','References follow the conference template':'Rujukan mengikut templat konferens','Proceedings publisher and indexing are confirmed with the organiser':'Penerbit dan pengindeksan prosiding telah disahkan dengan penganjur','Similarity is within the conference limit':'Peratus persamaan dalam had konferens',
+'CRediT author contribution statement':'Pernyataan sumbangan pengarang CRediT','Declaration of competing interest':'Pengisytiharan konflik kepentingan','Funding':'Pembiayaan','Data availability':'Ketersediaan data','Declaration of generative AI use (check the journal policy)':'Pengisytiharan penggunaan AI generatif (semak dasar jurnal)','Acknowledgements':'Penghargaan','Conflict of interest':'Konflik kepentingan','Funding (if any)':'Pembiayaan (jika ada)','AI use (check the journal policy)':'Penggunaan AI (semak dasar jurnal)','AI use (check the conference policy)':'Penggunaan AI (semak dasar konferens)',
+/* page */
+'High-quality journal':'Jurnal berkualiti tinggi','Moderate journal':'Jurnal sederhana','Conference':'Konferens','Proceeding, short paper':'Prosiding, kertas pendek','High-quality journal (Q1)':'Jurnal berkualiti tinggi (Q1)','Scopus-indexed journal (moderate)':'Jurnal terindeks Scopus (sederhana)','Conference proceeding (short paper)':'Prosiding konferens (kertas pendek)',
+'Abstract':'Abstrak','Introduction':'Pengenalan','Methodology':'Metodologi','Results and Discussion':'Keputusan dan Perbincangan','Conclusion':'Kesimpulan','Titles':'Tajuk','Objectives':'Objektif','Paper':'Kertas','Checklist':'Senarai semak',
+'Plan the points. Write it in your own words.':'Rancang isi. Tulis dengan ayat sendiri.','Your objectives set the order of the paper. Each paragraph gives you short, simple sentences to build from, and a space to write your own.':'Objektif anda menentukan susunan kertas. Setiap perenggan memberi ayat pendek dan mudah sebagai panduan, serta ruang untuk menulis ayat sendiri.',
+'Get your notes from an AI chat':'Dapatkan nota daripada chat AI','1. Copy the prompt and paste it at the end of the AI chat you already have for this paper.':'1. Salin prompt dan tampal di hujung chat AI yang sedia ada untuk kertas ini.','2. Save the answer as literature.md.':'2. Simpan jawapannya sebagai literature.md.','3. Load the file below. Titles, gap, novelty, objectives, your methods and your results fill in by themselves.':'3. Muat naik fail itu di bawah. Tajuk, jurang, kebaharuan, objektif, kaedah dan hasil anda akan terisi sendiri.','Copy AI prompt':'Salin prompt AI','Save prompt (.md)':'Simpan prompt (.md)','See the prompt':'Lihat prompt',
+'Literature':'Literatur','Click or drop literature.md here':'Klik atau lepaskan literature.md di sini','The file is read only in your browser':'Fail hanya dibaca dalam browser anda','Or paste text':'Atau tampal teks','Use this text':'Guna teks ini','Load sample':'Muat contoh','Download template':'Muat turun templat','No file loaded yet.':'Belum ada fail dimuat naik.',
+'Key phrases':'Frasa utama','Titles and points are built from these. Check the ones taken from your notes.':'Tajuk dan isi dibina daripada frasa ini. Semak frasa yang diambil daripada nota anda.','Topic':'Topik','Factor you change':'Faktor yang diubah','Response you measure':'Hasil yang diukur','Gap: what earlier studies left out':'Jurang: apa yang tertinggal dalam kajian lepas','Novelty: your new method or approach':'Kebaharuan: kaedah atau pendekatan baharu anda','Study type':'Jenis kajian','Simulation / FEA':'Simulasi / FEA','Experimental':'Eksperimen','Machine learning':'Pembelajaran mesin','Review':'Ulasan','Target journal (optional)':'Jurnal sasaran (pilihan)','Conference name (optional)':'Nama konferens (pilihan)','Generate plan':'Jana rancangan',
+'Authors':'Pengarang','+ Add author':'+ Tambah pengarang','Name':'Nama','Affiliation (one per line)':'Afiliasi (satu setiap baris)','Email':'E-mel','Corresponding author':'Pengarang koresponden','Paragraphs':'Perenggan','Points per paragraph':'Isi setiap perenggan','Matched to your objectives: one paragraph for each.':'Ikut objektif anda: satu perenggan bagi setiap satu.','Short paper: some objectives share a paragraph.':'Kertas pendek: ada objektif yang berkongsi perenggan.','Match to objectives again':'Ikut objektif semula',
+'My writing style':'Gaya penulisan saya','Paste one or two paragraphs you wrote yourself. They are added to the grammar-check prompt.':'Tampal satu atau dua perenggan yang anda tulis sendiri. Ia dimasukkan ke dalam prompt semakan tatabahasa.','English spelling':'Ejaan bahasa Inggeris','British English':'Inggeris British','American English':'Inggeris Amerika',
+'Copy my draft':'Salin draf saya','Download plan (.md)':'Muat turun rancangan (.md)','Save project':'Simpan projek','Open project':'Buka projek','Print my draft':'Cetak draf saya','Show my draft only':'Tunjuk draf saya sahaja','Saved in this browser':'Disimpan dalam browser ini','Autosave is off here. Use Save project.':'Simpanan automatik tidak aktif di sini. Guna Simpan projek.','That is not a saved planner project.':'Itu bukan fail projek planner ini.','Load your literature file, check the key phrases, then press':'Muat naik fail literatur, semak frasa utama, kemudian tekan',
+'1. Choose a title':'1. Pilih tajuk','Show 3 other titles':'Tunjuk 3 tajuk lain','You can still edit the title on the paper below.':'Tajuk masih boleh diedit pada kertas di bawah.','2. Research gap':'2. Jurang kajian','3. Novelty':'3. Kebaharuan','4. Objectives, in process order':'4. Objektif, mengikut turutan proses','This order controls Introduction, Methodology and Results and Discussion.':'Turutan ini mengawal Pengenalan, Metodologi serta Keputusan dan Perbincangan.','+ Objective':'+ Objektif','Check the first sentence with a recent search before you claim it.':'Sahkan ayat pertama dengan carian terkini sebelum membuat dakwaan.','Compare this with the closest earlier study.':'Bandingkan dengan kajian lepas yang paling hampir.','No gap notes found. Add lines that start with "Gap:" or "Limitation:".':'Tiada nota jurang. Tambah baris yang bermula dengan "Gap:" atau "Limitation:".',
+'Full-length article':'Artikel penuh','Conference paper':'Kertas konferens','Choose one of the three titles':'Pilih satu daripada tiga tajuk','ARTICLE INFO':'MAKLUMAT ARTIKEL','ABSTRACT':'ABSTRAK','HIGHLIGHTS':'HIGHLIGHTS','Keywords':'Kata kunci','Target journal':'Jurnal sasaran','Conference name':'Nama konferens',
+'Points, in order':'Isi, mengikut turutan','+ Point':'+ Isi','Reset points':'Set semula isi','Earlier studies to compare with':'Kajian lepas untuk dibandingkan','Literature you can cite':'Literatur yang boleh dirujuk','Show other notes':'Tunjuk nota lain','No matching note in your literature for this paragraph.':'Tiada nota literatur yang sepadan untuk perenggan ini.','Ideas':'Idea','Your own paragraph':'Perenggan anda sendiri','Copy grammar-check prompt':'Salin prompt semakan tatabahasa','Paste it into Claude. It asks for grammar fixes only, in your style.':'Tampal dalam Claude. Ia meminta pembetulan tatabahasa sahaja, mengikut gaya anda.','Paste the corrected version and compare':'Tampal versi yang dibetulkan dan bandingkan','Skipped.':'Dilangkau.','You wrote text for a paragraph that is no longer in this section. It is kept here so nothing is lost.':'Anda telah menulis teks untuk perenggan yang tiada lagi dalam bahagian ini. Teks itu disimpan di sini supaya tidak hilang.','[Write your own point].':'[Tulis isi anda sendiri].',
+'Declarations':'Pengisytiharan','References':'Rujukan','No literature loaded.':'Tiada literatur dimuat naik.','Sources in your notes. Check each one and use the required reference style.':'Sumber dalam nota anda. Semak setiap satu dan guna gaya rujukan yang ditetapkan.',"The journal's own author guidelines always decide.":'Garis panduan pengarang jurnal sentiasa menjadi keutamaan.','The conference template always decides.':'Templat konferens sentiasa menjadi keutamaan.',
+'Copied':'Disalin','Copy was blocked':'Salinan disekat','Write your paragraph first':'Tulis perenggan anda dahulu',
+'Write here in your own words, using the points above.':'Tulis di sini dengan ayat sendiri, berpandukan isi di atas.','Paste the corrected paragraph here.':'Tampal perenggan yang dibetulkan di sini.','Corrected paragraph':'Perenggan yang dibetulkan','Full name':'Nama penuh','Department, University, Postcode, City, Country':'Jabatan, Universiti, Poskod, Bandar, Negara','name@university.edu':'nama@universiti.edu','Remove point':'Buang isi','Paste your notes':'Tampal nota anda','e.g. a bicycle helmet':'cth. topi keledar basikal','e.g. liner thickness and foam material':'cth. ketebalan pelapik dan bahan busa','e.g. peak acceleration':'cth. pecutan maksimum','e.g. oblique impact':'cth. hentaman serong'
+};
+const BB={'your topic':'topik anda','factor you change':'faktor yang diubah','response you measure':'hasil yang diukur','what earlier studies left out':'apa yang tertinggal dalam kajian lepas','main reason':'sebab utama','application or industry':'aplikasi atau industri','the problem you want to solve':'masalah yang ingin diselesaikan','effect on users, cost or safety':'kesan kepada pengguna, kos atau keselamatan','main focus of earlier work':'fokus utama kajian lepas','what we still cannot know':'perkara yang masih belum dapat diketahui','test data or published data':'data ujian atau data terbitan','the check that was missing':'semakan yang tertinggal','trend found by others':'trend daripada kajian lain','test condition, range or method':'keadaan ujian, julat atau kaedah','current practice':'amalan semasa','type of guidance':'jenis panduan','software or equipment, with version':'perisian atau peralatan, dengan versi','CAD software':'perisian CAD','dimensions with units':'dimensi dengan unit','material model':'model bahan','source':'sumber','element type':'jenis unsur','size':'saiz','supports and loads':'sokongan dan beban','number':'bilangan','Number':'Bilangan','value':'nilai','lowest':'nilai terendah','highest':'nilai tertinggi','how it was applied':'cara ia dikenakan','location or time':'lokasi atau masa','criterion':'kriteria','limit or rule':'had atau peraturan','reason':'sebab','material':'bahan','machine or sensor':'mesin atau penderia','method':'kaedah','levels':'aras','instrument':'alat ukur','statistical test':'ujian statistik','steps':'langkah','algorithm and settings':'algoritma dan tetapan','metrics':'metrik','baseline model':'model asas','how it was added to the data':'cara ia dimasukkan ke dalam data','databases':'pangkalan data','keywords':'kata kunci','year':'tahun','date':'tarikh','tool':'alat penilaian','theme':'tema','value with unit':'nilai dengan unit','location':'lokasi','reference data':'data rujukan','consistent or not consistent':'konsisten atau tidak konsisten','condition':'keadaan','settings':'tetapan','metric and value':'metrik dan nilai','did or did not':'telah atau tidak','weakness':'kelemahan','increased or decreased':'meningkat atau menurun','factor':'faktor','physical or logical reason':'sebab fizikal atau logik','setting or design':'tetapan atau reka bentuk','benefit':'kelebihan','drawback':'kekurangan','user':'pengguna','purpose':'tujuan','range or condition':'julat atau keadaan','main message':'mesej utama','earlier study':'kajian lepas','point':'perkara','limitation':'batasan','higher or lower':'lebih tinggi atau lebih rendah','second theme':'tema kedua','finding':'dapatan','different method':'kaedah berbeza','what is still not settled':'perkara yang belum selesai','setting':'tetapan','assumption':'andaian','link':'kaitan','what is new':'perkara baharu','main limitation':'batasan utama','next step':'langkah seterusnya','condition not covered here':'keadaan yang belum dikaji di sini','clear recommendation':'cadangan yang jelas','main result':'hasil utama','Best setting':'Tetapan terbaik'};
+const RD={};Object.keys(D).forEach(k=>{if(!RD[D[k]])RD[D[k]]=k});
+const tr=s=>LANG==='bm'&&D[s]!==undefined?D[s]:s;
+const L2=(en,bm)=>LANG==='bm'?bm:en;
+/* phrases the AI file may fill in; the sentence shows how each one is used */
+const FILLS=[['main reason','(topic) is important because ___.'],['application or industry','It is used in ___.'],['the problem you want to solve','A common problem is ___.'],['effect on users, cost or safety','This problem matters because ___.'],['main focus of earlier work','Most earlier studies focused on ___.'],['what we still cannot know','This makes it difficult to ___.'],['test data or published data','The results were compared with ___.'],['the check that was missing','Other studies gave little detail about ___.'],['trend found by others','Earlier studies reported that ___.'],['test condition, range or method','The studies also differ in ___.'],['current practice','Current practice is mostly based on ___.'],['type of guidance','This study uses its findings to suggest ___.'],['software or equipment, with version','The work was done using ___.']];
+const ek=k=>LANG==='bm'?k+'|bm':k;
+/* translate fixed labels on the page; never touches what the user typed */
+function xl(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),N=[];while(w.nextNode())N.push(w.currentNode);
+  N.forEach(n=>{const p=n.parentElement;if(!p||p.closest('textarea,[contenteditable],.final,.diff,script,style,.noxl'))return;
+    const raw=n.nodeValue,t=raw.trim();if(!t)return;
+    const en=D[t]!==undefined?t:(RD[t]||null);if(!en)return;
+    const want=LANG==='bm'?D[en]:en;if(want!==t)n.nodeValue=raw.replace(t,()=>want)});
+  root.querySelectorAll('[placeholder],[aria-label]').forEach(e=>['placeholder','aria-label'].forEach(a=>{const t=e.getAttribute(a);if(!t)return;const en=D[t]!==undefined?t:RD[t];if(en)e.setAttribute(a,LANG==='bm'?D[en]:en)}));
+}
+const ROLE_RX={
+ background:/\b(widely|importan\w*|increasing\w*|growing|prevalen\w*|common\w*|significan\w*|demand\w*|critical|essential|worldwide|global\w*|popular\w*|rapid\w*|industr\w*|applications?|incidence|leading cause|crucial|vital|market)\b/gi,
+ prior:/\b(reported|investigat\w*|stud(y|ied|ies)|showed|found|demonstrat\w*|propos\w*|develop\w*|employ\w*|analy[sz]\w*|et al|presented|examin\w*|introduc\w*|conduct\w*|used|applied|evaluat\w*|explor\w*)\b/gi,
+ gap:/\b(however|limited|lack\w*|not yet|remains?|unclear|unexplored|few stud\w*|neglect\w*|ignor\w*|gap|challenge\w*|despite|drawback\w*|limitation\w*|insufficient|has not|have not|no study|rarely|scarce)\b/gi,
+ objective:/\b(aims?|objectives?|purpose|this (study|work|paper|research)|we (propose|present|develop|investigate)|novel\w*|contribut\w*|hypothes\w*)\b/gi,
+ method:/\b(finite element|fea|fem|mesh\w*|model\w*|simulat\w*|boundary condition\w*|loads?|loading|materials?|specimens?|experiment\w*|tests?|dataset\w*|train\w*|algorithm\w*|measur\w*|samples?|protocol\w*|ansys|abaqus|software|parameters?|setup|procedure\w*|methods?|sensors?|cross-validation|calibrat\w*|geometr\w*|cad|solver|element type)\b/gi,
+ validation:/\b(validat\w*|verif\w*|benchmark\w*|converg\w*|mesh independence|agree\w*|accura\w*|experimental data|reproduc\w*)\b/gi,
+ result:/\b(results?|show(s|ed|n)?|increas\w*|decreas\w*|higher|lower|reduc\w*|improv\w*|peak|maximum|minimum|outperform\w*|significant\w*|revealed|stress|strain|displacement|accuracy)\b|\d+(\.\d+)?\s?(%|mpa|gpa|mm|hz|kn|ms|°)/gi,
+ limitation:/\b(limitation\w*|assum\w*|simplif\w*|neglect\w*|only consider\w*|cannot|restricted|uncertain\w*|not account\w*|constraint\w*)\b/gi,
+ future:/\b(future|further (work|stud\w*|research|investigation)|recommend\w*|could be extended|next step\w*|should be (explored|investigated))\b/gi,
+ implication:/\b(implic\w*|suggest\w*|design\w*|clinical\w*|practical\w*|guideline\w*|useful|recommend\w*|optimi[sz]\w*|benefit\w*|relevan\w*|safe\w*)\b/gi,
+ comparison:/\b(consistent with|in agreement|compared? (with|to)|in contrast|similar to|differ\w*|line with|unlike|conflict\w*|contradict\w*|corroborat\w*)\b/gi
+};
+const LABEL_ROLES={
+ 'gap':['gap'],'possible gap':['gap'],'research gap':['gap'],'weakness':['gap'],'drawback':['gap'],'limitation':['limitation','gap'],'limitations':['limitation','gap'],
+ 'method':['method'],'methods':['method'],'methodology':['method'],'approach':['method'],'setup':['method'],'dataset':['method'],'data':['method'],'material':['method'],'materials':['method'],'parameters':['method'],'model':['method'],'mesh':['method'],
+ 'validation':['validation'],'verification':['validation'],
+ 'result':['result'],'results':['result'],'finding':['result'],'findings':['result'],'outcome':['result'],'outcomes':['result'],
+ 'objective':['objective'],'objectives':['objective'],'aim':['objective'],'aims':['objective'],'purpose':['objective'],'contribution':['objective','implication'],'contributions':['objective','implication'],'novelty':['objective'],
+ 'background':['background'],'context':['background'],'introduction':['background'],'motivation':['background'],
+ 'conclusion':['implication'],'conclusions':['implication'],'implication':['implication'],'implications':['implication'],'relevance':['implication'],'takeaway':['implication'],'use':['implication'],
+ 'future':['future'],'future work':['future'],'future directions':['future'],
+ 'comparison':['comparison'],'compare':['comparison'],'summary':['prior'],'note':[],'notes':[],'key point':[],'key points':[]
+};
+const META_LABELS=['title','authors','author','year','journal','doi','citation','ref','reference','source','link','url','keywords','tags','type','publisher','volume','pages','date'];
+const STOP=new Set('the and for with that this from are was were has have had not but they their which also been can may more than into such these those its other using used use our one two all any only between both each over under based study paper work results result data model models analysis method methods show shows showed found while where when then there however within about after before during through could would should will being very most many much some well study studies peak given built changed differed suggest suggests combined proposes investigated validated reduce reduces increased decreased assumed neglected ignored'.split(' '));
+
+function hash01(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%10000)/10000}
+function trunc(s,n){if(s.length<=n)return s;const c=s.slice(0,n);const i=c.lastIndexOf(' ');return (i>n*0.6?c.slice(0,i):c)+'…'}
+function cleanInline(s){return s.replace(/\*\*|__/g,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\((?:[^)]*)\)/g,'$1').replace(/`/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
+function splitSentences(s){
+  const P=s.replace(/\b(et al|e\.g|i\.e|Fig|Figs|vs|approx|No|Eq|Ref|Dr)\./g,'$1\u0002');
+  return P.replace(/([.!?])\s+(?=[A-Z0-9(\[])/g,'$1\u0001').split('\u0001').map(x=>x.replace(/\u0002/g,'.').trim());
+}
+function citeIn(s){
+  let m=s.match(/([A-Z][A-Za-z\-']+(?:\s[A-Z]\b)?(?: et al\.?| (?:and|&) [A-Z][A-Za-z\-']+)?),?\s*\(?((?:19|20)\d{2}[a-z]?)\)?/);
+  if(m&&!/^(In|The|From|Since|During|After|Before|Until|By|Over|Between|On|At|Of|For|Through)$/.test(m[1]))return m[1].replace(/\.$/,'')+', '+m[2];
+  m=s.match(/\[(\d+(?:\s*[,\-–]\s*\d+)*)\]/);
+  if(m)return '['+m[1]+']';
+  return '';
+}
+function metaRef(meta){
+  if(meta.cite)return trunc(meta.cite,50);
+  if(meta.authors){
+    const s=meta.authors.replace(/\bet al\.?/i,'').trim();
+    const parts=(/;/.test(s)?s.split(/;/):/\sand\s|&/.test(s)&&!/,.*,/.test(s.replace(/,\s*[A-Z]\b\.?/g,''))?s.split(/\sand\s|&/):s.split(/,|\sand\s|&/)).map(x=>x.trim()).filter(x=>x.replace(/[^A-Za-z\u00C0-\u024F]/g,'').length>2);
+    const sur=p=>{const h=p.split(',')[0].trim().split(/\s+/).filter(x=>!/^([A-Z]\.?-?){1,3}$/.test(x));return h[h.length-1]||p};
+    if(parts.length)return (/et al/i.test(meta.authors)||parts.length>2?sur(parts[0])+' et al.':parts.map(sur).join(' and '))+(meta.year?', '+meta.year:'');
+  }
+  return '';
+}
+function roleScores(text,forced){
+  const r={};
+  for(const k in ROLE_RX){const m=text.match(ROLE_RX[k]);r[k]=m?Math.min(m.length,3):0}
+  (forced||[]).forEach(k=>{r[k]=(r[k]||0)+3});
+  return r;
+}
+function parseLiterature(raw){
+  const snips=[];const sources=new Set();
+  let text=(raw||'').replace(/\r/g,'');
+  text=text.replace(/^---\n[\s\S]*?\n---\n/,'').replace(/<!--[\s\S]*?-->/g,'');
+  let head='',meta={},tableHead=null,fence=false,id=0;
+  const add=(t,forced,ln,rowRef)=>{
+    t=cleanInline(t);
+    if(t.length<20||!/[A-Za-z]{3}/.test(t))return;
+    if(/^(https?:\/\/|doi:|10\.\d{4})/i.test(t))return;
+    const ref=rowRef||metaRef(meta)||(/(19|20)\d{2}/.test(head)?head:'')||citeIn(t)||head||'literature.md';
+    sources.add(ref);
+    snips.push({id:id++,text:t,ref:trunc(ref,60),roles:roleScores(t,forced),line:ln});
+  };
+  text.split('\n').forEach((line,i)=>{
+    if(/^\s*```/.test(line)){fence=!fence;return}
+    if(fence)return;
+    let l=line.trim();
+    if(!l||/^([-*_]\s*){3,}$/.test(l)){tableHead=null;return}
+    let m=l.match(/^(#{1,6})\s+(.*)$/);
+    if(m){head=cleanInline(m[2]).replace(/^\d+[.)]\s*/,'').replace(/#+\s*$/,'');meta={};tableHead=null;return}
+    if(l[0]==='|'){
+      if(/^\|?[\s:\-|]+\|?$/.test(l))return;
+      const cells=l.replace(/^\||\|$/g,'').split('|').map(c=>cleanInline(c));
+      if(!tableHead){tableHead=cells;return}
+      const parts=cells.map((c,j)=>c?((tableHead[j]?tableHead[j]+': ':'')+c):'').filter(Boolean);
+      const forced=[];
+      cells.forEach((c,j)=>{const h=(tableHead[j]||'').toLowerCase();if(LABEL_ROLES[h]&&c)forced.push(...LABEL_ROLES[h])});
+      const rr=cells.find(c=>/(19|20)\d{2}/.test(c));
+      add(parts.join('; '),forced,i+1,rr?citeIn(rr)||trunc(rr,40):'');
+      return;
+    }
+    tableHead=null;
+    l=l.replace(/^(\s*[-*+]\s+|\s*\d+[.)]\s+|>\s*)+/,'');
+    l=l.replace(/\*\*|__/g,'');
+    m=l.match(/^([A-Za-z][A-Za-z ]{1,24}):\s+(.+)$/);
+    if(m){
+      const lab=m[1].toLowerCase().trim();
+      if(META_LABELS.includes(lab)){
+        const v=cleanInline(m[2]);
+        if(lab==='author'||lab==='authors')meta.authors=v;
+        else if(lab==='year'||lab==='date'){const y=v.match(/(19|20)\d{2}/);if(y)meta.year=y[0]}
+        else if(lab==='title')meta.title=v;
+        else if(lab==='citation'||lab==='ref'||lab==='reference')meta.cite=v;
+        return;
+      }
+      if(LABEL_ROLES[lab]){
+        splitSentences(m[2]).forEach(s=>add(s,LABEL_ROLES[lab],i+1));
+        return;
+      }
+    }
+    const t=cleanInline(l);
+    if(t.length>300)splitSentences(t).forEach(s=>add(s,null,i+1));else add(t,null,i+1);
+  });
+  const roleCounts={};
+  snips.forEach(s=>{for(const k in s.roles)if(s.roles[k]>0)roleCounts[k]=(roleCounts[k]||0)+1});
+  const freq={},bi={};
+  const okw=w=>w.length>3&&!STOP.has(w)&&!/(ed|ly)$/.test(w)&&!/^(author|authors|experimental|numerical|analytical|theoretical|parametric|previous|several|different)$/.test(w);
+  snips.forEach(s=>{
+    const toks=(s.text.toLowerCase().match(/[a-z][a-z\-]*/g)||[]);
+    toks.forEach((w,i)=>{
+      if(!okw(w))return;
+      freq[w]=(freq[w]||0)+1;
+      const n=toks[i+1];
+      if(n&&okw(n)&&n!==w){const k=w+' '+n;bi[k]=(bi[k]||0)+1}
+    });
+  });
+  const bigrams=Object.entries(bi).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+  const covered=new Set(bigrams.join(' ').split(' '));
+  const uni=Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(w=>!covered.has(w));
+  const keywords=bigrams.concat(uni).slice(0,12);
+  return {snips,sources:sources.size,roleCounts,keywords};
+}
+
+/* ================= ENGINE: objectives drive every section ================= */
+const VOCAB={
+ sim:{M:'finite element model',S:'finite element study',N:'parametric finite element model',V:'numerically investigate'},
+ exp:{M:'test method',S:'experimental study',N:'controlled test method',V:'experimentally investigate'},
+ ml:{M:'machine-learning model',S:'machine-learning study',N:'machine-learning model',V:'predict and explain'},
+ rev:{M:'review protocol',S:'review',N:'structured review',V:'review the evidence on'}
+};
+const VOCABBM={sim:{M:'model unsur terhingga',S:'kajian unsur terhingga',N:'model unsur terhingga parametrik',V:'mengkaji secara berangka'},exp:{M:'kaedah ujian',S:'kajian eksperimen',N:'kaedah ujian terkawal',V:'mengkaji secara eksperimen'},ml:{M:'model pembelajaran mesin',S:'kajian pembelajaran mesin',N:'model pembelajaran mesin',V:'meramal dan menerangkan'},rev:{M:'protokol ulasan',S:'ulasan',N:'ulasan berstruktur',V:'mengulas bukti tentang'}};
+const STAGES=['build','check','effect','apply'];
+const STAGE_NAME={
+ sim:{build:'Build the model',check:'Check the model',effect:'Study the effect',apply:'Recommend'},
+ exp:{build:'Prepare and set up',check:'Check the measurements',effect:'Test the effect',apply:'Recommend'},
+ ml:{build:'Prepare data and model',check:'Test on unseen data',effect:'Find what matters',apply:'Recommend'},
+ rev:{build:'Search the literature',check:'Screen and appraise',effect:'Compare the evidence',apply:'Set the agenda'}
+};
+const OBJ={
+ sim:{build:'To develop a finite element model of {T}.',check:'To check the model against [test data or published data].',effect:'To determine the effect of {F} on the {R}, including {G}.',apply:'To recommend a suitable design for {T}.'},
+ exp:{build:'To prepare the samples and test setup for {T}.',check:'To confirm that the measurements are repeatable.',effect:'To measure the effect of {F} on the {R}, including {G}.',apply:'To recommend practical settings for {T}.'},
+ ml:{build:'To prepare the dataset and train a model for {T}.',check:'To test the model on unseen data.',effect:'To identify how {F} influence the {R}, including {G}.',apply:'To recommend how the model can be used for {T}.'},
+ rev:{build:'To collect published studies on {T}.',check:'To screen the studies and appraise their quality.',effect:'To compare the evidence on {F} and the {R}, including {G}.',apply:'To propose a research agenda for {T}.'}
+};
+const STAGE_RX={
+ build:/\b(model\w*|geometr\w*|cad|material\w*|specimen\w*|setup|dataset\w*|built|prepar\w*|boundary|element\w*|search\w*|database\w*)\b/gi,
+ check:/\b(validat\w*|verif\w*|converg\w*|agree\w*|error|repeat\w*|calibrat\w*|cross-validation|unseen|experimental (data|test\w*)|quality|refine\w*|mesh (size|sizes|independence))\b/gi,
+ effect:/\b(effect\w*|influence\w*|increas\w*|decreas\w*|reduc\w*|higher|lower|vary\w*|compar\w*|rose|thick\w*|thin\w*|speed|densit\w*)\b/gi,
+ apply:/\b(design\w*|guid\w*|optimi[sz]\w*|recommend\w*|practical|clinical\w*|choose|balance|future|further)\b/gi
+};
+function inferStage(t){
+  let b='effect',s=0;
+  const RX={check:/\b(validat|verif|check|confirm|converg|repeatab|unseen|benchmark|apprais|screen)/i,build:/\b(develop|build|prepare|create|collect|construct|design a|train|model the)/i,apply:/\b(recommend|propose|optimi[sz]|guid|suggest|agenda|apply)/i,effect:/\b(effect|influence|determine|measure|compare|quantif|identify|evaluate|analy[sz]e|investigate)/i};
+  for(const k of ['check','apply','build','effect']){const m=t.search(RX[k]);if(m>=0){const v=1000-m;if(v>s){s=v;b=k}}}
+  return b;
+}
+/* ---- sentences: short, simple, one idea each ---- */
+const INTRO={
+ ctx:['{T} is important because [main reason].','It is used in [application or industry].','A common problem is [the problem you want to solve].','This problem matters because [effect on users, cost or safety].','For this reason, {T} needs further study.'],
+ build:['Earlier studies used different methods to study {T}.','Most of them focused on [main focus of earlier work].','However, some studies did not include {G}.','This makes it difficult to [what we still cannot know].','Therefore, the first step is to prepare a suitable {M}.'],
+ check:['The results of a {M} are useful only when they can be trusted.','Some studies checked their work against [test data or published data].','Other studies gave little detail about [the check that was missing].','For this reason, this study checks the {M} before using it further.','This check supports the next objective.'],
+ effect:['{F} can change the {R}.','Earlier studies reported that [trend found by others].','However, the effect of {G} is still not clear.','The studies also differ in [test condition, range or method].','Therefore, this study examines {F} one step at a time.'],
+ apply:['Users of {T} need clear and simple guidance.','Current practice is mostly based on [current practice].','Few studies turn their results into direct recommendations.','This study uses its findings to suggest [type of guidance].'],
+ aim:['This study aims to {V} {T}.','The main gap is that some earlier studies left out {G}.','The new part of this study is a {N} that includes {G}.','The objectives are carried out in order, and each one supports the next.','{OBJLIST}']
+};
+const METHOD={
+ flow:['This study was carried out in {NOBJ} steps, one for each objective.','{STEPS}','Each step used the output of the step before it.','Figure [no.] shows the overall process.','The work was done using [software or equipment, with version].'],
+ sim:{
+  build:['The geometry of {T} was created in [CAD software].','The main dimensions were [dimensions with units].','The material was modelled as [material model].','The material properties were taken from [source].','The model was meshed with [element type] elements of [size] mm.','The boundary conditions were [supports and loads].'],
+  check:['A mesh convergence study was done using [number] mesh sizes.','The mesh was accepted when the {R} changed by less than [value]%.','The model results were then compared with [test data or published data].','The difference was calculated as a percentage error.'],
+  effect:['The checked model was used to study {F}.','The values were changed from [lowest] to [highest].','Only one factor was changed at a time.','{G} was included by [how it was applied].','The {R} was recorded at [location or time].'],
+  apply:['The results of all cases were compared using [criterion].','A case was accepted when [limit or rule].','The best case was chosen based on [reason].']},
+ exp:{
+  build:['The samples were made from [material].','Each sample measured [dimensions with units].','A total of [number] samples were prepared.','The test was set up using [machine or sensor].','The setup is shown in Figure [no.].'],
+  check:['The sensors were calibrated using [method].','Each test was repeated [number] times.','The variation between repeats was calculated.','A test was repeated when the variation was above [value]%.'],
+  effect:['The tests were done to study {F}.','The values were set at [levels].','{G} was included by [how it was applied].','The {R} was measured using [instrument].','The data were analysed using [statistical test] at a significance level of [value].'],
+  apply:['The results of all conditions were compared using [criterion].','The best condition was chosen based on [reason].','The recommendation applies only to the range tested in this study.']},
+ ml:{
+  build:['The dataset was obtained from [source].','It contains [number] samples and [number] features.','The data were cleaned by [steps].','The data were split into training, validation and test sets.','The model was trained using [algorithm and settings].'],
+  check:['The model was tested on data that were not used in training.','The performance was measured using [metrics].','The model was compared with [baseline model].','The test was repeated using [number]-fold cross-validation.'],
+  effect:['The trained model was used to study {F}.','The importance of each feature was found using [method].','{G} was included by [how it was added to the data].','The change in the {R} was then recorded.'],
+  apply:['The final model was chosen based on [criterion].','Its prediction time and data needs were recorded.','The conditions in which the model can be used were listed.']},
+ rev:{
+  build:['The search was done in [databases].','The keywords were [keywords].','Studies published from [year] to [year] were included.','The last search was done on [date].'],
+  check:['Duplicate records were removed first.','The titles and abstracts were screened by [number] reviewers.','The full texts were checked using the inclusion criteria.','The quality of each study was assessed using [tool].'],
+  effect:['Data on {F} were taken from each study.','The studies were grouped by [theme].','Studies that included {G} were marked separately.','The findings on the {R} were compared between groups.'],
+  apply:['The missing topics were listed from the comparison.','They were ranked based on [criterion].','The highest ranked topics formed the research agenda.']}
+};
+const RESULTS={
+ sim:{build:['The final model had [number] elements and [number] nodes.','Figure [no.] shows the {R} for the reference case.','The highest value was [value with unit] at [location].','This location was expected because [reason].'],
+      check:['The {R} changed by only [value]% after the mesh was refined.','The selected mesh size was therefore [size] mm.','The model differed from [reference data] by [value]%.','This difference may come from [reason].','The model was therefore suitable for the next objective.']},
+ exp:{build:['A total of [number] samples were tested successfully.','Table [no.] shows the measured properties.','The average {R} was [value with unit].','[Number] samples were removed because [reason].'],
+      check:['The variation between repeated tests was [value]%.','This shows that the measurements were [consistent or not consistent].','The largest variation was found in [condition].','This may be due to [reason].']},
+ ml:{build:['The final dataset had [number] samples after cleaning.','Table [no.] shows the main features.','The training loss became stable after [number] epochs or iterations.','The selected settings were [settings].'],
+     check:['The model reached [metric and value] on the test set.','The baseline model reached [metric and value].','The difference between training and test results was [value].','This shows that the model [did or did not] overfit.']},
+ rev:{build:['The search found [number] records.','After duplicates were removed, [number] records remained.','Most studies were published between [year] and [year].'],
+      check:['A total of [number] studies met the criteria.','[Number] studies were rated as high quality.','The most common weakness was [weakness].']},
+ effect:['The {R} [increased or decreased] when [factor] changed from [value] to [value].','The change was [value]%.','The strongest effect came from [factor].','When {G} was included, the {R} changed by [value]%.','This happened because [physical or logical reason].'],
+ apply:['The best result was obtained when [setting or design].','This choice gave [benefit] but also [drawback].','It can be used by [user] to [purpose].','It is suitable only for [range or condition].'],
+ synth:['The results of all objectives show that [main message].','The findings agree with [earlier study] on [point].','They differ from [earlier study] because [reason].','One limitation is that [limitation].','This limitation may cause the {R} to be [higher or lower] than the real value.']
+};
+const PART2={
+ intro:['Another group of studies looked at [second theme].','They found that [finding].','Compared with the first group, they used [different method].','This difference shows that [what is still not settled].'],
+ method:['The detailed settings for this step are given in Table [no.].','The value of [setting] was chosen because [reason].','It was assumed that [assumption].','This assumption is acceptable because [reason].'],
+ results:['This result can be explained by [reason].','It agrees with [earlier study], who reported [finding].','It differs from [earlier study] because [reason].','This finding is needed for the next step because [link].']
+};
+const ABS={
+ a_bg:['{T} is important because [main reason].','However, some earlier studies did not include {G}.'],
+ a_aim:['This study aims to {V} {T}.','{STEPS}'],
+ a_res:['The results show that the {R} [increased or decreased] by [value]%.','The strongest effect came from [factor].'],
+ a_mean:['These findings can help [user] to [purpose].'],
+ a_x:['The work is limited to [range or condition].']
+};
+const CONC={
+ c_ans:['This study aimed to {V} {T}.','{OBJANS}'],
+ c_new:['The new contribution of this study is [what is new].','It includes {G}, which some earlier studies left out.','The findings can help [user] to [purpose].'],
+ c_lim:['This study is limited by [main limitation].','The results are valid only for [range or condition].'],
+ c_fut:['Future work should include [next step].','It should also test [condition not covered here].'],
+ c_x:['It is recommended that [clear recommendation].']
+};
+const IDEAS={
+ intro:{ctx:['Start with the real problem, then narrow down to your topic.','Use one strong fact with a citation.'],
+  build:['Group earlier studies by method, not one by one.','Show what they could do first, then what they left out.'],
+  check:['Explain why trust in the result matters.','Compare how others checked their work.'],
+  effect:['State the known trend first, then the part that is unclear.','Show where earlier studies disagree.'],
+  apply:['Say who needs the answer.','Link the gap to a real decision.'],
+  aim:['Repeat the objectives in the same order as the paragraphs above.','Say what is new in one sentence.']},
+ method:{flow:['Use a flowchart with one box for each objective.'],
+  build:['Put properties and dimensions in a table.','Add one clear figure.'],check:['State the acceptance limit before you give the result.'],
+  effect:['Use a table to list all cases.','Explain why the range was chosen.'],apply:['State the rule used to choose the best case.']},
+ results:{build:['Show one figure of the reference case.'],check:['Show the comparison in one graph or table.'],
+  effect:['Give the trend first, then the number, then the reason.','Use the same scale in all graphs.'],
+  apply:['Compare benefit and drawback in the same paragraph.'],synth:['Connect the objectives into one story.','Compare with two or three earlier studies.']},
+ abstract:['One or two sentences for each part.','Use your main number.'],
+ conclusion:{c_ans:['Answer the objectives in the same order.','Use only results already shown.'],c_new:['Say what is new in one clear sentence.'],c_lim:['Choose the two most important limits only.'],c_fut:['Link each next step to a limitation.'],c_x:['Give one clear recommendation.']}
+};
+const TIP={
+ intro:{e:'Q1: support the gap with recent papers and explain why it matters.',s:'Keep it short: context, gap, aim.',c:'Conference: use about half a page to one page, and check the template.'},
+ method:{e:'Q1: give versions, settings and sources so that others can repeat the work.',s:'Give enough detail to repeat the work.',c:'Conference: keep the main settings only, in one table or figure.'},
+ results:{e:'Q1: add error or statistics, and explain the reason behind each trend.',s:'Use one main point and one figure or table.',c:'Conference: comparing with one or two earlier studies is enough here.'},
+ conclusion:{e:'Q1: do not claim more than the results show.',s:'Keep it linked to the aim.',c:'Conference: one short paragraph is enough.'},
+ abstract:{e:'Q1: 150 to 250 words, no citations. Check the journal limit.',s:'150 to 250 words is common. Check the journal limit.',c:'Conference: abstracts are often shorter. Check the template.'}
+};
+const MODES={
+ elsevier:{label:'Elsevier',tag:'High-quality journal (Q1)',nObj:4,highlights:true,
+  checklist:['Title states the topic, the factor and the result','Highlights: 3 to 5 bullets, each at most 85 characters','Abstract has no citations and fits the word limit','Gap is supported by recent references','Novelty is checked against the closest earlier study','Introduction, Methodology and Results follow the same objective order','Model, test or data is checked, and the error is reported','All [blanks] are replaced with real values','All figures and tables are cited in order','References match the journal style','AI use is declared if the journal requires it','Similarity report checked'],
+  decl:['CRediT author contribution statement','Declaration of competing interest','Funding','Data availability','Declaration of generative AI use (check the journal policy)','Acknowledgements']},
+ scopus:{label:'Scopus',tag:'Scopus-indexed journal (moderate)',nObj:3,highlights:false,
+  checklist:['Journal is active in the Scopus Sources list','Title matches the content','Abstract fits the word limit','Introduction, Methodology and Results follow the same objective order','Method can be repeated','All [blanks] are replaced with real values','Figures and tables are readable and cited','Conclusion answers the objectives','References match the journal style','AI use is declared if the journal requires it','Similarity is within the journal limit'],
+  decl:['Acknowledgements','Conflict of interest','Funding (if any)','AI use (check the journal policy)']},
+ conference:{label:'Conference',tag:'Conference proceeding (short paper)',nObj:3,highlights:false,short:true,
+  checklist:['Paper fits the page limit in the conference template','Title is short and matches the content','Abstract fits the word limit','One clear message, supported by one or two main figures','Analysis is checked against one or two earlier studies','Introduction, Methodology and Results follow the same objective order','All [blanks] are replaced with real values','References follow the conference template','Proceedings publisher and indexing are confirmed with the organiser','Similarity is within the conference limit'],
+  decl:['Acknowledgements','Funding (if any)','AI use (check the conference policy)']}
+};
+const SECTIONS=[{id:'abstract',name:'Abstract'},{id:'intro',name:'Introduction'},{id:'method',name:'Methodology'},{id:'results',name:'Results and Discussion'},{id:'conclusion',name:'Conclusion'}];
+
+/* ---- key phrases ---- */
+const BLANK={T:'[your topic]',F:'[factor you change]',R:'[response you measure]',G:'[what earlier studies left out]'};
+const up=s=>s.replace(/^(\s*)([a-z])/,(m,a,b)=>a+b.toUpperCase());
+const VERBS={build:{sim:'the model was built',exp:'the samples and setup were prepared',ml:'the data and model were prepared',rev:'the studies were collected'},check:{sim:'the model was checked',exp:'the measurements were checked',ml:'the model was tested on unseen data',rev:'the studies were screened'},effect:{sim:'the effect of {F} was studied',exp:'the effect of {F} was measured',ml:'the role of {F} was examined',rev:'the evidence was compared'},apply:{sim:'a design was recommended',exp:'practical settings were recommended',ml:'the use of the model was discussed',rev:'a research agenda was proposed'}};
+function ctx(st){
+  const k=keysOf(st),v=(LANG==='bm'?VOCABBM:VOCAB)[st.type],o=st.objs||[];FILLNOW=(LANG==='bm'?st.fillBM:st.fill)||{};
+  const g=x=>(x||'').trim().replace(/[.;,]+$/,'');
+  const low=t=>g(t).replace(/^(to|untuk)\s+/i,'');
+  const list=o.map((x,i)=>'('+(i+1)+') '+L2('to ','untuk ')+low(objText(x,st)));
+  const seq=L2(['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'],['Pertama','Kedua','Ketiga','Keempat','Kelima','Keenam','Ketujuh','Kelapan','Kesembilan','Kesepuluh']);
+  return {T:g(k.T)||BLANK.T,F:g(k.F)||BLANK.F,R:g(k.R)||BLANK.R,G:g(k.G)||BLANK.G,J:joinAll(g(k.F)||BLANK.F,g(k.G)||BLANK.G),N:(g(k.N)||v.N).replace(/^(a|an|the)\s+/i,''),M:v.M,S:v.S,V:v.V,
+    NOBJ:L2(['no','one','two','three','four','five','six','seven','eight','nine','ten'],['tiada','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh'])[o.length]||String(o.length),
+    OBJLIST:o.length?[L2('The objectives are: ','Objektif kajian ini ialah: ')+list.join('; ')+'.']:[],
+    STEPS:o.map((x,i)=>x.custom?L2('The '+seq[i].toLowerCase()+' objective was to ','Objektif '+seq[i].toLowerCase()+' adalah untuk ')+low(objText(x,st))+'.':seq[i]+', '+tr(VERBS[x.stage][st.type])+'.'),
+    OBJANS:o.map((x,i)=>L2('For objective '+(i+1)+' (to '+low(objText(x,st))+'), the study found that [main result].','Bagi objektif '+(i+1)+' (untuk '+low(objText(x,st))+'), kajian ini mendapati bahawa [main result].'))};
+}
+let FILLNOW={};
+const keysOf=st=>{const r={};['T','F','R','G','N'].forEach(k=>r[k]=(LANG==='bm'&&(st.keyBM||{})[k])||st.key[k]);return r};
+function bl(s){return s.replace(/\[([^\[\]]+)\]/g,(m,k)=>FILLNOW[k]?FILLNOW[k]:LANG==='bm'&&BB[k]?'['+BB[k]+']':m)}
+function an(t){return LANG==='bm'?t:t.replace(/\b([Aa]) (?=[aeiou])(?!uni|use|eu|one\b)/g,'$1n ')}
+function fx(t,c){t=tr(t);return an(up(bl(t.replace(/\{([A-Z])\}/g,(m,k)=>c[k]!==undefined?c[k]:m).replace(/\{NOBJ\}/g,c.NOBJ))))}
+function joinAll(a,b){const L=a.split(/\s*,\s*|\s+(?:and|dan)\s+/).concat(b).filter(Boolean);return L.length>1?L.slice(0,-1).join(', ')+L2(' and ',' dan ')+L[L.length-1]:L[0]}
+function expand(arr,c){
+  const out=[];
+  arr.forEach(t=>{const m=t.match(/^\{(OBJLIST|STEPS|OBJANS)\}$/);if(m)c[m[1]].forEach(x=>out.push(fx(x,c)));else out.push(fx(t,c))});
+  return out;
+}
+function objText(o,st){
+  if(o.custom)return LANG==='bm'&&o.bm?o.bm:o.text;
+  FILLNOW=(LANG==='bm'?st.fillBM:st.fill)||{};const k=keysOf(st),g=x=>(x||'').trim().replace(/[.;,]+$/,'');
+  return bl(tr(OBJ[st.type][o.stage]).replace(/\{([A-Z])\}/g,(m,x)=>g(k[x])||BLANK[x]));
+}
+function defaultObjs(mode){return STAGES.slice(0,MODES[mode].nObj).map(s=>({id:s,stage:s,custom:false,text:''}))}
+
+/* suggestions for key phrases, taken from the notes */
+const RESP=['peak acceleration','peak von mises stress','von mises stress','peak stress','stress','strain','deflection','displacement','deformation','natural frequency','fatigue life','crack growth rate','contact force','impact force','peak force','contact time','coefficient of restitution','stiffness','strength','energy absorption','ball speed','accuracy','sensitivity','f1-score','temperature rise','wear rate','efficiency'];
+const FACT_TAIL='thickness|density|stiffness|speed|velocity|angle|layup|diameter|length|width|height|temperature|pressure|roughness|load|frequency|position|location|modulus|porosity|spacing|concentration|sampling rate|window size';
+function trimPhrase(s){
+  s=s.replace(/\bvon mises\b/gi,'von Mises');
+  s=s.replace(/^(the|a|an|any)\s+/i,'').replace(/\s+(effects?|impacts? of)$/i,'').trim();
+  return s.split(/\s+/).length<=7?s.charAt(0).toLowerCase()+s.slice(1):'';
+}
+function suggestKeys(lit){
+  const r={G:[],F:[],R:[]};if(!lit)return r;
+  const push=(k,v)=>{v=trimPhrase(v);if(v.length>3&&!r[k].includes(v))r[k].push(v)};
+  lit.snips.forEach(s=>{
+    const t=s.text;let m;
+    if(m=t.match(/\b(?:ignor(?:ed|es)|neglect(?:ed|s)|overlook(?:ed|s)|omit(?:ted|s)|did not (?:consider|include|address|examine|account for|study|report)|does not (?:consider|include|address|account for)|lack(?:ed|s)?(?: of)?)\s+(.+?)(?=,|;|\.|\bwhich\b|\bthat\b|\band therefore\b|$)/i))push('G',m[1]);
+    if(m=t.match(/(?:^|,\s*|\band\s+|\bbut\s+)([A-Za-z][A-Za-z\- ]{3,50}?)\s+(?:was|were|is|are|has been|have been)\s+(?:not\s+(?:considered|included|studied|examined|reported)|ignored|neglected|omitted)\b/i))push('G',m[1]);
+    if(m=t.match(/\bfew studies (?:have )?(?:considered|examined|investigated|studied|reported|included)\s+(.+?)(?=,|;|\.|$)/i))push('G',m[1]);
+    if(m=t.match(/\b(?:effects?|influence|role) of (.+?) on (?:the )?(.+?)(?=,|;|\.|$)/i)){push('F',m[1]);push('R',m[2])}
+    let re=new RegExp('\\b((?:[a-z][a-z\\-]+\\s)?(?:'+FACT_TAIL+'))\\b','gi'),x;
+    while(x=re.exec(t)){const w=x[1].replace(/^(and|or|of|the|when|with|in|on|a|an|to|from|at|by|that|denser|higher|lower|thicker|initial|peak|for|as|its|this|constant|balance)\s/i,'');if(!RESP.includes(w.toLowerCase()))push('F',w.toLowerCase())}
+    const lo=t.toLowerCase();for(const q of RESP)if(lo.includes(q)){push('R',q);break}
+  });
+  const cnt=v=>lit.snips.filter(s=>s.text.toLowerCase().includes(v.toLowerCase())).length;
+  ['F','R'].forEach(k=>{const w={};r[k].forEach((v,i)=>w[v]=cnt(v)*100-i);r[k].sort((a,b)=>w[b]-w[a])});
+  for(const k in r)r[k]=r[k].slice(0,6);
+  return r;
+}
+function autoKeys(st,lit){
+  const s=suggestKeys(lit),k=st.key;
+  if(!k.G&&s.G[0])k.G=s.G[0];
+  if(!k.F&&s.F.length)k.F=s.F.slice(0,2).join(' and ');
+  if(!k.R&&s.R[0])k.R=s.R[0];
+  return s;
+}
+/* ---- three titles ---- */
+function titles3(st,seed){
+  const P=(st.plan&&st.plan.titles)||[],ai=P.length===3;let sd=seed||0;
+  if(ai&&sd%3===0)return ['gap','nov','both'].map(id=>{const t=P.find(x=>x.id===id)||P[0];return {id,label:tr({gap:'Gap',nov:'Novelty',both:'Gap + novelty'}[id]),text:LANG==='bm'&&t.bm?t.bm:t.en,why:tr('Suggested by AI from your papers.')}});
+  if(ai)sd=sd%3-1;
+  const c=ctx(st),v=sd%2;
+  const A=st.type==='rev'?{
+   gap:['{T}: a review of the missing evidence on {G}','What is known about {G} in {T}? A review'],
+   nov:['{N} of {T}: evidence on {J}','{T}: a structured comparison of evidence on {F}'],
+   both:['{R} in {T}: a review of {J}','From {F} to {G} in {T}: a review and research agenda']
+  }:{
+   gap:['Effect of {G} on the {R} of {T}: a {S}','{T} with {G}: a {S} of {R}'],
+   nov:['{N} for {T}: linking {F} to {R}','{N} to relate {F} to {R} in {T}'],
+   both:['Combined effect of {J} on the {R} of {T}','Influence of {F} on the {R} of {T}, including {G}: a {S}']
+  };
+  const mk=(id,label,why)=>({id,label:tr(label),text:up((LANG==='bm'?fx(A[id][v],c):fx(A[id][v],c).replace(/^(a|an) /i,''))),why:fx(why,c)});
+  return [mk('gap','Gap','Earlier studies left out {G}. This title puts that gap first.'),
+          mk('nov','Novelty','The new part is the {N}. This title puts your approach first.'),
+          mk('both','Gap + novelty','This title joins {F} with {G} in one study.')];
+}
+/* ---- literature note -> simple cited sentence ---- */
+function inText(ref){
+  const m=ref.match(/^(.+?),?\s*\(?((?:19|20)\d{2}[a-z]?)\)?(?=$|[\s:,.\-–(])/);
+  if(m)return (LANG==='bm'?m[1].replace(/ and /g,' dan '):m[1]).trim()+' ('+m[2]+')';
+  if(/^\[/.test(ref))return 'Ref. '+ref;
+  return '['+ref+']';
+}
+const PROPER=/^(Abaqus|Ansys|Young|Poisson|Reynolds|Weibull|Monte|Matlab|Python|Bayesian|Gaussian|Paris|Miner|Malaysia|Hertz|Kevlar|Titanium-?6|English)\b/i;
+function lowFirst(t){const w=t.split(/\s/)[0];return (/^[A-Z][a-z\-]*$/.test(w)&&!PROPER.test(w))?t.charAt(0).toLowerCase()+t.slice(1):t}
+const VERBRX=/\b(is|are|was|were|has|have|had|can|may|should|shows?|showed|found|reports?|reported|increase[sd]?|decrease[sd]?|reduce[sd]?|change[sd]?|differed|differs|improve[sd]?|uses?|used|propose[sd]?|develop(ed|s)?|limits?|suggests?|agree[sd]?|remains?|ignored|neglected|balance|reached|achieved|gave|led|did|does|considered|rose|fell|occurs?|occurred|affects?|affected|causes?|caused|depends?|gives?|makes?|allows?|must|cannot|could|will)\b/i;
+function roleTop(s){let b='prior',v=0;for(const k of ['gap','limitation','validation','method','result','comparison','objective','implication','future','background','prior']){const x=s.roles[k]||0;if(x>v){v=x;b=k}}return b}
+function litBM(s){
+  const A=inText(s.ref),b=s.bm.replace(/[.;]+$/,''),r=roleTop(s),l=/^(Kajian ini|Penulis|Mereka)\b/i;
+  if(l.test(b))return 'Kajian oleh '+A+' '+b.replace(l,'').trim()+'.';
+  if(r==='method'||r==='validation')return 'Dalam kajian oleh '+A+', '+lowFirst(b)+'.';
+  if(r==='gap'||r==='limitation')return 'Satu batasan dalam kajian oleh '+A+' ialah '+lowFirst(b)+'.';
+  if(r==='result'||r==='prior')return A+' melaporkan bahawa '+lowFirst(b)+'.';
+  return 'Menurut '+A+', '+lowFirst(b)+'.';
+}
+function litSentence(s){
+  if(LANG==='bm'&&s.bm)return litBM(s);
+  const A=inText(s.ref),t=s.text.replace(/\s+/g,' ').replace(/[.;]+$/,'');
+  const cells={};let isRow=false;
+  if(/;\s/.test(t)&&/^[^:;]{2,24}:\s/.test(t)){t.split(/;\s+/).forEach(p=>{const m=p.match(/^([^:]{2,24}):\s*(.+)$/);if(m)cells[m[1].toLowerCase()]=m[2]});isRow=Object.keys(cells).length>1}
+  if(isRow){
+    const me=cells.method||cells.methods||cells.approach||cells.model,re=cells.result||cells.results||cells.finding||cells.findings,ga=cells.gap||cells.limitation||cells.limitations;
+    let o=[];
+    if(me)o.push(A+(VERBRX.test(me)?' reported that ':' used ')+lowFirst(me)+'.');
+    if(re)o.push((me?'They found ':A+' found ')+(VERBRX.test(re)?'that ':'')+lowFirst(re)+'.');
+    if(ga)o.push('One gap is '+(VERBRX.test(ga)?'that ':'')+lowFirst(ga)+'.');
+    if(o.length)return o.join(' ');
+  }
+  const b=t.replace(/^(however|moreover|furthermore|therefore|in addition|thus|also),?\s+/i,'');
+  let m=b.match(/^(?:the|this|their) (?:study|work|paper|research)\s+(.+)$/i);
+  if(m)return A+' '+m[1]+'.';
+  if(/^(we|they|the authors)\s/i.test(b))return A+' '+b.replace(/^(we|they|the authors)\s+/i,'')+'.';
+  if(b.toLowerCase().startsWith(s.ref.split(/[ ,]/)[0].toLowerCase()+' '))return t+'.';
+  const r=roleTop(s);
+  if(!VERBRX.test(b))return A+(r==='method'||r==='validation'?' used ':' reported ')+lowFirst(b)+'.';
+  if(r==='method')return 'In the study by '+A+', '+lowFirst(b)+'.';
+  if(r==='gap'||r==='limitation')return 'One limitation noted for '+A+' is that '+lowFirst(b)+'.';
+  if(r==='future'||r==='implication'||r==='background'||r==='comparison')return 'According to '+A+', '+lowFirst(b)+'.';
+  return A+' reported that '+lowFirst(b)+'.';
+}
+/* ---- slots: the objective order decides the paragraph order ---- */
+function slotsFor(sec,st){
+  const o=st.objs,nm=STAGE_NAME[st.type];
+  const ob=o.map((x,i)=>({id:'o_'+x.id,kind:'obj',stage:x.stage,custom:x.custom,part:1,obj:x,no:i+1,title:L2('Objective ','Objektif ')+(i+1)+': '+(x.custom?objText(x,st).replace(/^(to|untuk)\s+/i,'').replace(/\.$/,'').split(/\s+/).slice(0,14).join(' '):tr(nm[x.stage]))}));
+  const f=(id,title)=>({id,kind:'fix',stage:id,title:tr(title)});
+  if(sec==='intro')return [f('ctx','Background and problem'),...ob,f('aim','Aim, novelty and objectives')];
+  if(sec==='method')return [f('flow','Overall process'),...ob];
+  if(sec==='results')return [...ob,f('synth','Overall discussion and limitations')];
+  if(sec==='conclusion')return [f('c_ans','Answer to the objectives'),f('c_new','Contribution'),f('c_lim','Limitations'),f('c_fut','Future work')];
+  return [f('a_bg','Background and gap'),f('a_aim','Aim and method'),f('a_res','Main results'),f('a_mean','Meaning')];
+}
+const isShort=st=>!!MODES[st.mode].short;
+const PPP=m=>MODES[m].short?4:5;
+function defaultN(sec,st){const n=st.objs.length;if(isShort(st))return {abstract:1,intro:Math.min(3,n+2),method:Math.min(3,n+1),results:Math.min(3,n+1),conclusion:1}[sec];return {abstract:1,intro:n+2,method:n+1,results:n+1,conclusion:st.mode==='elsevier'?3:2}[sec]}
+function groups(sec,n,st){
+  let s=slotsFor(sec,st);const L=s.length;
+  if(n<=0)return [];
+  if(n<=L){const out=[];let i=0;for(let g=0;g<n;g++){const z=Math.floor(L/n)+(g<L%n?1:0);out.push(s.slice(i,i+z));i+=z}return out}
+  let extra=n-L;const objs=s.filter(x=>x.kind==='obj');
+  if(!objs.length||sec==='abstract'||sec==='conclusion'){const x=sec==='abstract'?'a_x':'c_x';for(let i=0;i<extra;i++)s.push({id:x+(i||''),kind:'fix',stage:x,title:L2('Extra paragraph ','Perenggan tambahan ')+(i+1)});return s.map(x=>[x])}
+  let part=2;
+  while(extra>0){for(const b of objs){if(!extra)break;let at=-1;s.forEach((x,i)=>{if(x.kind==='obj'&&x.obj.id===b.obj.id)at=i});s.splice(at+1,0,Object.assign({},b,{id:b.id+'_'+part,part,title:b.title+L2(' (part ',' (bahagian ')+part+')'}));extra--}part++}
+  return s.map(x=>[x]);
+}
+/* real methods and results from the user's file replace the blank sentences */
+function ownFor(sec,sl,st){
+  const o=st.plan&&st.plan.own&&st.plan.own[sec];if(!o||sl.part>1)return null;
+  const mine=sl.kind==='obj'&&o['id_'+sl.obj.id];if(mine)return mine.map(x=>L2(x[0],x[1]||x[0]));
+  const L=o[sl.stage];if(!L||!L.length)return null;
+  if(sl.kind==='obj'&&st.objs.find(x=>x.stage===sl.stage)!==sl.obj)return null;
+  return L.map(x=>L2(x[0],x[1]||x[0]));
+}
+function sentencesFor(sec,sl,st,c){
+  let a;
+  if(sl.kind==='obj'&&sl.part>1)a=PART2[sec];
+  else if(sec==='intro')a=INTRO[sl.stage];
+  else if(sec==='method')a=METHOD[sl.stage]&&sl.stage==='flow'?METHOD.flow:METHOD[st.type][sl.stage];
+  else if(sec==='results')a=RESULTS[st.type][sl.stage]||RESULTS[sl.stage];
+  else if(sec==='abstract')a=ABS[sl.stage];
+  else a=CONC[sl.stage];
+  if(isShort(st)&&sec==='results'&&sl.stage==='check'&&st.type==='sim'&&sl.part===1)a=[a[0],a[2]];
+  if(isShort(st)&&sec==='method'&&sl.stage==='flow')a=['{STEPS}',a[a.length-1]];
+  if(isShort(st)&&sl.stage==='aim')a=a.filter(x=>!/^The objectives are carried/.test(x));
+  if(isShort(st)&&sec==='conclusion'&&sl.stage!=='c_ans')a=a.slice(0,1);
+  const own=ownFor(sec,sl,st);if(own)return own;
+  a=expand(a,c);
+  if(sl.custom&&sl.part===1){
+    const goal=objText(sl.obj,st).replace(/^(to|untuk)\s+/i,'').replace(/\.$/,'');
+    a=[{intro:L2('This study also needs to ','Kajian ini perlu ')+goal+'.',method:L2('This step was done to ','Langkah ini dijalankan untuk ')+goal+'.',results:L2('This part presents the results of the work to ','Bahagian ini membentangkan hasil kerja untuk ')+goal+'.'}[sec]].concat(a);
+  }
+  if(sl.kind==='obj'&&sl.part===1&&sl.no>1&&sec==='results'&&!isShort(st)){const pr=st.objs[sl.no-2];a=[L2('This part follows objective ','Bahagian ini menyusuli objektif ')+(sl.no-1)+(pr.custom?'.':L2(', in which ',', iaitu ')+fx(VERBS[pr.stage][st.type],c).replace(/^./,x=>x.toLowerCase())+'.')].concat(a)}
+  return a;
+}
+function noteStage(s,st){
+  const r=roleTop(s);if(r==='gap'||r==='limitation')return 'effect';if(r==='future'||r==='implication')return 'apply';
+  const W={build:1,check:1.6,effect:1.1,apply:.8};let b='',v=0;
+  st.objs.forEach(o=>{const m=s.text.match(STAGE_RX[o.stage]);const x=(m?m.length:0)*W[o.stage];if(x>v){v=x;b=o.stage}});return b;
+}
+const LITROLE={intro:{ctx:['background'],aim:['gap'],_:['prior','gap','limitation','result']},method:{_:['method','validation']},results:{synth:['comparison','limitation','implication'],_:['result','comparison','validation']}};
+function litFor(sec,g,st,lit,used,max,seed){
+  if(!lit||!LITROLE[sec])return [];
+  if(isShort(st)){max=Math.min(1,2-used.size);if(max<1)return []}
+  const c=[];
+  lit.snips.forEach(s=>{
+    if(used.has(s.id))return;let best=0;
+    g.forEach(sl=>{
+      if(sl.stage==='flow'||sl.stage==='aim')return;
+      const roles=LITROLE[sec][sl.stage]||LITROLE[sec]._;
+      const rs=Math.max(...roles.map((r,i)=>(s.roles[r]||0)*(1-i*.1)));
+      if(rs<=0)return;let v=rs;
+      if(sl.kind==='obj'){if(noteStage(s,st)!==sl.stage)return;if(sec==='method'&&/future|implication|gap|limitation/.test(roleTop(s)))return;v+=2;if(isShort(st)&&sl.stage==='check')v+=/validat|agree|error|test data|experiment/i.test(s.text)?5:2}
+      else if(rs<2)return;
+      best=Math.max(best,v)});
+    if(best>0)c.push([best,s]);
+  });
+  c.sort((a,b)=>b[0]-a[0]||a[1].id-b[1].id);
+  if(!c.length)return [];
+  const off=((seed||0)*max)%c.length,out=[];
+  for(let i=0;i<Math.min(max,c.length);i++){const s=c[(off+i)%c.length][1];used.add(s.id);out.push({text:litSentence(s),ref:s.ref,id:s.id})}
+  return out;
+}
+function mergeTake(lists,n){
+  const t=lists.map(()=>0);let k=0,go=true;
+  while(k<n&&go){go=false;for(let i=0;i<lists.length&&k<n;i++)if(t[i]<lists[i].length){t[i]++;k++;go=true}}
+  return [].concat(...lists.map((l,i)=>l.slice(0,t[i])));
+}
+function buildSection(sec,st,lit){
+  const c=ctx(st),used=new Set(),n=st.n[sec];
+  return groups(sec,n,st).map(g=>{
+    const key=sec+':'+g.map(x=>x.id).join('+'),dkey=sec+':'+g[0].id;
+    const lists=g.map(sl=>sentencesFor(sec,sl,st,c));
+    const all=[].concat(...lists);
+    /* objective lists must never be cut short */
+    const must=g.some(x=>['aim','flow','c_ans','a_aim'].includes(x.stage));
+    const whole=sec==='abstract'||sec==='conclusion'||g.some(x=>ownFor(sec,x,st)),lim=Math.max(st.ppp,g.length)+(sec==='results'&&!isShort(st)?1:0);
+    let pts;
+    if(st.edits[ek(key)])pts=st.edits[ek(key)].slice();
+    else if(whole)pts=all;
+    else if(must){const full=x=>['aim','flow'].includes(x.stage);const rest=mergeTake(lists.filter((l,i)=>!full(g[i])),isShort(st)?3:lim);const f=all.filter((x,i)=>rest.includes(x)||lists.some((l,k)=>full(g[k])&&l.includes(x)));pts=f}
+    else pts=mergeTake(lists,lim);
+    const id=IDEAS[sec];
+    const ideas=Array.isArray(id)?id:[].concat(...g.map(x=>x.part>1?['Use this paragraph for detail or comparison.']:(id[x.stage]||[])));
+    const litL=litFor(sec,g,st,lit,used,sec==='intro'?3:2,st.seeds[key]||0);
+    const need=!(isShort(st)&&used.size)&&LITROLE[sec]&&!litL.length&&g.some(x=>!['flow','aim'].includes(x.stage));
+    return {sec,key,dkey,ids:g.map(x=>x.id),title:g.map(x=>x.title).join(' + '),pts,more:all.filter(x=>!pts.includes(x)),ideas:ideas.slice(0,isShort(st)?2:4).map(x=>isShort(st)?x.replace('two or three earlier studies','one or two earlier studies'):x).map(tr),tip:tr(TIP[sec][{elsevier:'e',scopus:'s',conference:'c'}[st.mode]]),lit:litL,need};
+  });
+}
+function gapNovelty(st,lit){
+  const c=ctx(st);
+  const fromNotes=lit?lit.snips.filter(s=>(s.roles.gap||0)>=2||(s.roles.limitation||0)>=2).sort((a,b)=>(b.roles.gap||0)-(a.roles.gap||0)||a.id-b.id).slice(0,4).map(s=>({text:litSentence(s),ref:s.ref})):[];
+  return {notes:fromNotes,
+    gap:st.plan&&st.plan.gap?L2(st.plan.gap,st.plan.gapBM||st.plan.gap):fx('Few studies have examined {G} together with {F} in {T}.',c),
+    nov:st.plan&&st.plan.nov.length?st.plan.nov.map(x=>L2(x[0],x[1]||x[0])):[fx('This study includes {G}, which some earlier studies left out.',c),fx('It uses a {N} to relate {F} to the {R}.',c),fx('It gives practical guidance for {T}.',c)]};
+}
+function highlights(st){
+  const c=ctx(st),t={build:{sim:'A finite element model of {T} was developed',exp:'Samples and a test setup for {T} were prepared',ml:'A machine-learning model for {T} was trained',rev:'Published studies on {T} were collected'},check:{sim:'The model differed from [reference data] by [value]%',exp:'Repeated tests varied by [value]%',ml:'The model reached [metric and value] on unseen data',rev:'[Number] studies met the quality criteria'}};
+  return st.objs.slice(0,5).map(o=>fx(o.custom?(ownFor('results',{kind:'obj',obj:o,stage:o.stage,part:1},st)||[])[0]||L2('[Main result for objective ','[Hasil utama bagi objektif ')+(st.objs.indexOf(o)+1)+']':t[o.stage]?t[o.stage][st.type]:o.stage==='effect'?'The {R} changed by [value]% when [factor] changed':'[Best setting] is recommended for {T}',c));
+}
+function refList(lit){if(lit&&lit.refs&&lit.refs.length&&lit.refs.length>=lit.sources)return lit.refs;const r=[];if(lit)lit.snips.forEach(s=>{if(s.ref&&!r.includes(s.ref))r.push(s.ref)});return r}
+/* ---- authors ---- */
+function affils(authors){
+  const L=[];authors.forEach(a=>(a.affil||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!L.some(y=>y.toLowerCase()===x.toLowerCase()))L.push(x)}));
+  const mark=a=>(a.affil||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(x=>String.fromCharCode(97+L.findIndex(y=>y.toLowerCase()===x.toLowerCase())));
+  return {L,mark};
+}
+/* ---- grammar-only prompt ---- */
+function polishPrompt(text,st,secName){
+  return `You are my language editor. Please correct the paragraph below from the ${secName} section of my ${MODES[st.mode].short?'conference':'journal'} paper.
+
+RULES
+1. Correct only grammar, spelling, punctuation, word order and sentence flow.
+2. Keep my own style: my words, my tone and my simple sentences. Do not make it sound more complex.
+3. Keep the same meaning and the same order of ideas.
+4. Do not add facts, numbers, citations, claims or new sentences.
+5. Do not change any number, unit, symbol, citation or [blank].
+6. If a sentence is unclear, ask me about it. Do not guess.
+7. Keep the language I used. If it is English, use ${st.spell==='us'?'American':'British'} English. If it is Malay, use standard Bahasa Malaysia.
+
+GIVE ME
+A. The corrected paragraph.
+B. A short list of what you changed and why.
+${st.style.trim()?`
+SAMPLE OF MY WRITING STYLE (follow this style, do not copy its content)
+"""
+${st.style.trim()}
+"""
+`:''}
+MY PARAGRAPH
+"""
+${text.trim()}
+"""`;
+}
+function wdiff(a,b){
+  const A=a.trim().split(/\s+/).filter(Boolean),B=b.trim().split(/\s+/).filter(Boolean),n=A.length,m=B.length;
+  const D=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=A[i]===B[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const o=[];let i=0,j=0;
+  while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){o.push(['=',A[i]]);i++;j++}else if(i<n&&(j>=m||D[i+1][j]>=D[i][j+1]))o.push(['-',A[i++]]);else o.push(['+',B[j++]])}
+  return o;
+}
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+function toMarkdown(st,secs,lit){
+  const L=[],M=MODES[st.mode],gn=gapNovelty(st,lit),af=affils(st.authors);
+  L.push('# '+(st.title||'[Title not chosen yet]'),'');
+  L.push(st.authors.map(a=>a.name+' ('+af.mark(a).join(',')+(a.corr?',*':'')+')').join(', '),'');
+  af.L.forEach((x,i)=>L.push('- '+String.fromCharCode(97+i)+': '+x));
+  st.authors.filter(a=>a.email).forEach(a=>L.push('- '+(a.corr?'* Corresponding author, ':'')+a.name+': '+a.email));
+  L.push('','**Template:** '+M.label+(st.journal?(M.short?' | **Conference:** ':' | **Journal:** ')+st.journal:''),'','## '+L2('Objectives (in order)','Objektif (mengikut turutan)'));
+  st.objs.forEach((o,i)=>L.push((i+1)+'. '+objText(o,st)));
+  L.push('','## '+tr('Gap'),'- '+gn.gap);gn.notes.forEach(x=>L.push('- '+x.text));
+  L.push('','## '+tr('Novelty'));gn.nov.forEach(x=>L.push('- '+x));
+  SECTIONS.forEach(s=>{if(!secs[s.id].length)return;L.push('','## '+tr(s.name));
+    secs[s.id].forEach((p,i)=>{const d=st.drafts[p.dkey];L.push('','### '+(i+1)+'. '+p.title);
+      if(d&&(d.fixed||d.text))L.push('',d.fixed||d.text,'');
+      L.push('**'+L2('Points','Isi')+'**');p.pts.forEach(x=>L.push('- '+x));
+      if(p.lit.length){L.push('','**'+tr('Literature you can cite')+'**');p.lit.forEach(x=>L.push('- '+x.text))}
+      L.push('','**'+tr('Ideas')+'**');p.ideas.forEach(x=>L.push('- '+x))})});
+  return L.join('\n')+'\n';
+}
+function draftOnly(st,secs){
+  const L=[st.title||'[Title]',''];
+  SECTIONS.forEach(s=>{const t=secs[s.id].map(p=>st.drafts[p.dkey]).filter(d=>d&&(d.fixed||d.text)).map(d=>d.fixed||d.text);if(t.length)L.push(tr(s.name),'',t.join('\n\n'),'')});
+  return L.join('\n');
+}
+const SAMPLE=`# PAPER PLAN
+(fictitious entries for testing only)
+- Topic: a bicycle helmet || BM: topi keledar basikal
+- Factor: liner thickness and impact speed || BM: ketebalan pelapik dan kelajuan hentaman
+- Response: peak acceleration || BM: pecutan maksimum
+- Gap phrase: oblique impact || BM: hentaman serong
+- Novelty phrase: parametric finite element model || BM: model unsur terhingga parametrik
+- Study type: simulation
+- Keywords: bicycle helmet; finite element; liner thickness; oblique impact || BM: topi keledar basikal; unsur terhingga; ketebalan pelapik; hentaman serong
+- Gap statement: Few of these papers studied oblique impact together with liner thickness. || BM: Tidak banyak kertas ini yang mengkaji hentaman serong bersama ketebalan pelapik.
+- Novelty statement: This study includes oblique impact in one parametric model. || BM: Kajian ini mengambil kira hentaman serong dalam satu model parametrik.
+- Novelty statement: It shows how liner thickness changes the acceleration at each impact point. || BM: Ia menunjukkan bagaimana ketebalan pelapik mengubah pecutan pada setiap titik hentaman.
+- Title gap: Effect of oblique impact on the peak acceleration of a bicycle helmet || BM: Kesan hentaman serong terhadap pecutan maksimum topi keledar basikal
+- Title novelty: Parametric finite element model of a bicycle helmet with different liner thicknesses || BM: Model unsur terhingga parametrik bagi topi keledar basikal dengan ketebalan pelapik berbeza
+- Title both: Combined effect of liner thickness and oblique impact on a bicycle helmet || BM: Kesan gabungan ketebalan pelapik dan hentaman serong terhadap topi keledar basikal
+
+## OBJECTIVES
+1. To develop a finite element model of a bicycle helmet. || BM: Untuk membangunkan model unsur terhingga bagi topi keledar basikal.
+2. To check the model against published drop test data. || BM: Untuk menyemak model dengan data ujian jatuhan yang telah diterbitkan.
+3. To determine the effect of liner thickness and oblique impact on the peak acceleration. || BM: Untuk menentukan kesan ketebalan pelapik dan hentaman serong terhadap pecutan maksimum.
+4. To recommend a suitable liner thickness. || BM: Untuk mencadangkan ketebalan pelapik yang sesuai.
+
+## SENTENCE BLANKS
+- main reason: it must be light and strong || BM: ia perlu ringan dan kuat
+- application or industry: road and leisure cycling || BM: kayuhan jalan raya dan riadah
+- main focus of earlier work: impact at the top of the helmet || BM: hentaman di bahagian atas topi keledar
+- test data or published data: published drop test data || BM: data ujian jatuhan yang telah diterbitkan
+
+## MY METHOD
+- Method 1: The helmet was modelled with shell elements. || BM: Topi keledar dimodelkan dengan unsur cangkerang.
+- Method 1: The mesh size was 1 mm. || BM: Saiz jaringan ialah 1 mm.
+
+# LITERATURE
+## Alpha 2021
+Authors: Alpha, A.; Bravo, B.; Charlie, C.
+Year: 2021
+- Background: Foam helmets are widely used because they are light and strong. || BM: Topi keledar busa digunakan secara meluas kerana ringan dan kuat.
+- Method: A finite element model was built in Abaqus with 1 mm shell elements. || BM: Model unsur terhingga dibina dalam Abaqus dengan unsur cangkerang 1 mm.
+- Result: Peak acceleration increased by 18% when impact speed rose from 5 to 7 m/s. || BM: Pecutan maksimum meningkat 18% apabila kelajuan hentaman naik daripada 5 kepada 7 m/s.
+- Gap: The study ignored oblique impact, which limits its practical value. || BM: Kajian ini tidak mengambil kira hentaman serong.
+
+## Delta 2022
+Authors: Delta, D.; Echo, E.
+Year: 2022
+- Result: A denser foam density reduced the deflection by 12%. || BM: Pelapik yang lebih tumpat mengurangkan pesongan sebanyak 12%.
+- Validation: The model was validated against drop test data with an error below 5%. || BM: Model disahkan dengan data ujian jatuhan dengan ralat di bawah 5%.
+- Limitation: Temperature effects were neglected. || BM: Kesan suhu tidak diambil kira.
+
+## Foxtrot 2020
+Authors: Foxtrot, F.
+Year: 2020
+- Result: A larger liner thickness reduced the peak acceleration but increased the mass. || BM: Pelapik yang lebih tebal mengurangkan pecutan maksimum tetapi menambah jisim.
+- Method: The helmet was dropped with an initial velocity of 6 m/s. || BM: Topi keledar dijatuhkan dengan halaju awal 6 m/s.
+- Implication: The findings can guide designers to choose a suitable liner thickness. || BM: Dapatan ini boleh membantu pereka memilih ketebalan pelapik yang sesuai.
+- Future work: Fatigue loading should be investigated further. || BM: Beban lesu perlu dikaji dengan lebih lanjut.
+
+| Study | Method | Result |
+|---|---|---|
+| Golf 2023 | mesh sizes from 0.5 to 2 mm | displacement changed by less than 2% after refinement |
+| Hotel 2019 | a modal test with accelerometers | the natural frequency differed by 4% from the simulation |
+`;
+/* ================= AI PROMPT AND PLAN FILE ================= */
+const TYPE_NAME={sim:'simulation',exp:'experiment',ml:'machine learning',rev:'review'};
+function aiPrompt(st){
+  const k=st.key,M=MODES[st.mode],b=(v,h)=>(v||'').trim()||'('+h+')';
+  const target={elsevier:'high-quality Elsevier journal (Q1)',scopus:'Scopus-indexed journal',conference:'conference proceeding (short paper)'}[st.mode];
+  return `Look back at this whole chat from the first message to the last. Include my messages, your answers, the files I attached, the papers, the methods, the results and every decision we made. Collect all the important points for my paper and put them in one Markdown file for my paper planner app.
+
+MY STUDY (use this only when the chat does not say)
+- Topic: ${b(k.T,'take it from this chat')}
+- Study type: ${TYPE_NAME[st.type]}
+- Target: ${target}${st.journal?', '+st.journal:''}
+- Factor I change: ${b(k.F,'take it from this chat')}
+- Response I measure: ${b(k.R,'take it from this chat')}
+- Gap: ${b(k.G,'take it from this chat')}
+- Novelty: ${b(k.N,'take it from this chat')}
+
+RULES
+1. Use only what is in this chat and its files. Do not invent papers, authors, numbers, DOIs, methods or results.
+2. If something is missing, write NOT FOUND.
+3. If we changed our mind in the chat, use the latest decision. Do not use ideas I rejected.
+4. My own results must be values that were really produced or given by me. Do not include planned, expected or example values.
+5. For each paper, use a full citation only if the paper or its details are in the chat. If you only remember the paper, write "Check: not verified".
+6. Write short and simple sentences in your own words. One idea in each sentence. Do not copy sentences from the papers.
+7. Keep every number with its unit and condition.
+8. "Gap" means the authors said it. "Possible gap" means it was noticed in this chat.
+9. The gap must come from the papers. The novelty must answer the gap. The objectives must follow this chat.
+10. Do not write "first", "never" or "no study". Write "few of these papers" when it is true.
+11. After each English text, add " || BM: " and the same text in Bahasa Malaysia. Keep technical terms, names and numbers correct.
+
+STEPS
+1. Read the whole chat again. If an early part or a file is no longer available to you, tell me which part before you start.
+2. List the final decisions: topic, method, cases, software, results, journal and authors.
+3. Compare the papers. Find what is missing, unclear or in conflict, and choose one main gap.
+4. Write the novelty. Then take the objectives from this chat. They can be anything and any number. Keep my meaning and the order of the work. Do not force them into a fixed pattern. If we did not discuss objectives, suggest them from the work we did and tell me after the file.
+5. Suggest 3 titles: one from the gap, one from the novelty, one from both. Each must be under 20 words. If we already agreed on a title, use it for "Title both".
+
+OUTPUT
+Use the format below for the file literature.md. Do not add other text inside the file. Keep the headings and the English labels exactly as shown, because my app reads them. Replace the text in < >.
+
+# PAPER PLAN
+- Topic: <short noun phrase, such as "a bicycle helmet"> || BM: <translation>
+- Factor: <one or two factors, such as "liner thickness and impact speed"> || BM: <translation>
+- Response: <one measured result, without "the"> || BM: <translation>
+- Gap phrase: <what earlier studies left out, 2 to 6 words> || BM: <translation>
+- Novelty phrase: <my new method or approach, 2 to 6 words, without "a"> || BM: <translation>
+- Study type: <simulation, experiment, machine learning or review>
+- Journal: <target journal or conference, or NOT FOUND>
+- Author: <name> | <affiliation> | <email> | <corresponding, or leave empty>
+- Keywords: <4 to 6 keywords separated by ;> || BM: <translation>
+- Gap statement: <one sentence> || BM: <translation>
+- Novelty statement: <what is new> || BM: <translation>
+- Novelty statement: <how it answers the gap> || BM: <translation>
+- Novelty statement: <who can use it> || BM: <translation>
+- Title gap: <title> || BM: <translation>
+- Title novelty: <title> || BM: <translation>
+- Title both: <title> || BM: <translation>
+
+## OBJECTIVES
+Write as many as this chat has, up to 10, one on each line, in the order of the work.
+1. To <objective from this chat> || BM: Untuk <translation>
+2. To <next objective> || BM: Untuk <translation>
+
+## SENTENCE BLANKS
+Write only the words that fit in the blank ___, with no full stop.
+${FILLS.map(([f,s])=>`- ${f}: <${s}> || BM: <translation>`).join('\n')}
+
+## MY METHOD
+Write what I really did, one sentence on each line. The number is the objective number. Use as many lines as needed for each objective.
+- Method 1: <what I did for objective 1, with settings> || BM: <translation>
+- Method 2: <what I did for objective 2, with settings> || BM: <translation>
+
+## MY RESULTS
+Write only real results from this chat, one sentence on each line. The number is the objective number.
+- Result 1: <result for objective 1, with value, unit and reason> || BM: <translation>
+- Result 2: <result for objective 2, with value, unit and reason> || BM: <translation>
+- Result overall: <main message, comparison with papers or limitation> || BM: <translation>
+
+# LITERATURE
+Repeat this block for every paper. Write one sentence on each line. A label can be used more than once.
+
+## <Surname of first author> <year>
+Authors: <Surname, A.; Surname, B.>
+Year: <year>
+Title: <full title>
+Journal: <journal, volume, pages>
+DOI: <DOI or NOT FOUND>
+- Background: <why the topic matters> || BM: <translation>
+- Method: <what they did, with main settings> || BM: <translation>
+- Validation: <how they checked it, with the error> || BM: <translation>
+- Result: <main finding with number and unit> || BM: <translation>
+- Comparison: <agrees or differs with which paper> || BM: <translation>
+- Gap: <gap stated by the authors> || BM: <translation>
+- Possible gap: <gap you noticed> || BM: <translation>
+- Limitation: <limitation> || BM: <translation>
+- Implication: <who can use the finding> || BM: <translation>
+- Future work: <what the authors suggest> || BM: <translation>
+Check: <page, table or figure number for the main result>
+
+BEFORE YOU ANSWER
+Check that every number appears in this chat or its files, every paper we used is included, my own results are not mixed with results from the papers, and the titles, gap, novelty and objectives agree with each other.
+
+FINAL STEP
+Now generate all the information above into one complete Markdown file and give it to me as a downloadable file named literature.md. Fill in every section: PAPER PLAN, OBJECTIVES, SENTENCE BLANKS, MY METHOD, MY RESULTS and LITERATURE. Do not give only a summary, and do not shorten or skip any paper. If you cannot create a file, give the full content in one Markdown code block so that I can copy it and save it as literature.md. If it is too long for one answer, stop at the end of a paper and continue when I say "continue".
+After the file, list in the chat: what is NOT FOUND, what is not verified, and any points in this chat that conflict.
+`;
+}
+const nrm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function splitBM(s){const m=s.split(/\s*\|\|\s*BM\s*:\s*/i);return [m[0].trim(),(m[1]||'').trim()]}
+const bad=v=>!v||/not found|^<.*>$|^\(.*optional.*\)$/i.test(v);
+/* raw file -> literature notes + paper plan */
+function readNotes(raw){
+  let t=(raw||'').replace(/^\uFEFF/,'').replace(/\r/g,'');
+  const has=/^#+\s*\**\s*paper plan/im.test(t);
+  if(has||/^#+\s*\**\s*literature\s*\**\s*$/im.test(t))t=t.replace(/^\s*```.*$/gm,'');
+  let plan=null,rest=t;
+  if(has){
+    const a=t.search(/^#+\s*\**\s*paper plan/im),tail=t.slice(a),b=tail.search(/^#+\s*\**\s*literature\s*\**\s*$/im);
+    const body=b<0?tail:tail.slice(0,b);rest=b<0?'':tail.slice(b);
+    plan={key:{},keyBM:{},type:'',kw:'',kwBM:'',gap:'',gapBM:'',nov:[],titles:[],objs:[],fill:{},fillBM:{},own:{method:{},results:{}},authors:[],journal:''};
+    const KEYS={topic:'T',factor:'F',factors:'F',response:'R','gap phrase':'G','novelty phrase':'N'},clean=v=>v.replace(/^["“]|["”]$/g,'').trim(),nodot=v=>clean(v).replace(/[.;,]+$/,'');
+    body.split('\n').forEach(l=>{
+      l=l.replace(/\*\*|__|`/g,'').trim();if(!l||l[0]==='#')return;
+      let m=l.match(/^\d+[.)]\s*(?:\[(\w+)\]\s*)?(.+)$/);
+      if(m){const [e,bm]=splitBM(m[2]);if(!bad(e)&&!/[<>]/.test(e)&&plan.objs.length<10)plan.objs.push({stage:STAGES.includes((m[1]||'').toLowerCase())?m[1].toLowerCase():inferStage(e),text:e.replace(/\.?$/,'.'),bm:bad(bm)?'':bm.replace(/\.?$/,'.')});return}
+      l=l.replace(/^[-*+]\s+/,'');m=l.match(/^([^:]{3,45}):\s*(.+)$/);if(!m)return;
+      const lab=m[1].trim().toLowerCase();let [e,bm]=splitBM(m[2]);if(bad(e))return;if(bad(bm))bm='';
+      if(KEYS[lab]){plan.key[KEYS[lab]]=nodot(e);plan.keyBM[KEYS[lab]]=nodot(bm)}
+      else if(m=lab.match(/^(method|result)s? (build|check|effect|apply|overall|\d+)$/)){const o=plan.own[m[1]==='method'?'method':'results'],g=m[2]==='overall'?(m[1]==='method'?'flow':'synth'):m[2];(o[g]=o[g]||[]).push([e.replace(/\.?$/,'.'),bm?bm.replace(/\.?$/,'.'):''])}
+      else if(lab==='journal')plan.journal=nodot(e);
+      else if(lab==='author'){const q=l.replace(/^[^:]+:\s*/,'').split('|').map(x=>x.trim());const v=x=>bad(x)?'':x;if(v(q[0]))plan.authors.push({name:q[0],affil:v(q[1]),email:/@/.test(q[2]||'')?q[2]:'',corr:/^corr/i.test(q[3]||'')})}
+      else if(lab==='study type')plan.type=/simul|fea|finite|numer/i.test(e)?'sim':/exper/i.test(e)?'exp':/machine|learning|data/i.test(e)?'ml':/review/i.test(e)?'rev':'';
+      else if(lab==='keywords'){plan.kw=e;plan.kwBM=bm}
+      else if(lab==='gap statement'){plan.gap=e;plan.gapBM=bm}
+      else if(lab==='novelty statement')plan.nov.push([e,bm]);
+      else if(/^title (gap|novelty|both)$/.test(lab))plan.titles.push({id:{gap:'gap',novelty:'nov',both:'both'}[lab.slice(6)],en:nodot(e),bm:nodot(bm)});
+      else{const f=FILLS.find(x=>x[0]===lab);if(f){plan.fill[f[0]]=nodot(e);plan.fillBM[f[0]]=nodot(bm)}}
+    });
+  }
+  const map={},refs=[];let cur=null;
+  const out=rest.split('\n').map(l=>{
+    if(/^#{1,6}\s/.test(l)){if(/^#+\s*\**\s*literature\s*\**\s*$/i.test(l))return '';cur={};refs.push(cur);return l}
+    const m=l.replace(/\*\*/g,'').match(/^\s*[-*+]?\s*(authors?|year|title|journal|doi)\s*:\s*(.+)$/i);
+    if(m&&cur){const v=m[2].trim();if(!bad(v))cur[m[1].toLowerCase().replace(/^author$/,'authors')]=v}
+    if(/^\s*[-*+]?\s*\**check\**\s*:/i.test(l))return '';
+    if(/:\s*\**\s*(not found|<[^>]*>)\.?\s*(\|\||$)/i.test(l))return '';
+    if(!/\|\|\s*BM\s*:/i.test(l))return l;
+    const [e,bm]=splitBM(l),c=e.replace(/\*\*/g,'').replace(/^\s*[-*+]\s*/,'').replace(/^[A-Za-z][A-Za-z ]{1,24}:\s*/,'');
+    if(!bad(bm))map[nrm(c)]=bm;return e;
+  }).join('\n');
+  const lit=parseLiterature(out);
+  lit.snips.forEach(s=>{s.bm=map[nrm(s.text)]||''});
+  lit.refs=refs.filter(r=>r.authors&&r.title).map(r=>r.authors.replace(/\s*;\s*/g,', ')+' ('+(r.year||'n.d.')+'). '+r.title.replace(/\.?$/,'.')+(r.journal?' '+r.journal.replace(/\.?$/,'.'):'')+(r.doi?' '+(/^http/.test(r.doi)?r.doi:'https://doi.org/'+r.doi.replace(/^doi:\s*/i,'')):''));
+  return {lit,plan};
+}
+function applyPlan(st,p){
+  st.plan=p?{gap:p.gap,gapBM:p.gapBM,nov:p.nov,titles:p.titles,own:JSON.parse(JSON.stringify(p.own)),kw:p.kw,kwBM:p.kwBM}:null;
+  st.fill=p?p.fill:{};st.fillBM=p?p.fillBM:{};
+  if(!p)return;
+  Object.assign(st.key,p.key);Object.assign(st.keyBM,p.keyBM);
+  if(p.type)st.type=p.type;
+  if(p.journal)st.journal=p.journal;
+  if(p.authors.length){
+    const same=(a,b)=>nrm(a).split(' ').filter(x=>x.length>2).every(x=>nrm(b).includes(x))||nrm(b).split(' ').filter(x=>x.length>2).every(x=>nrm(a).includes(x));
+    const old=st.authors.slice(),L=p.authors.map(a=>{const i=old.findIndex(o=>o.name&&same(o.name,a.name));if(i<0)return a;const o=old.splice(i,1)[0];return {name:o.name,affil:o.affil||a.affil,email:o.email||a.email,corr:o.corr||a.corr}});
+    st.authors=L.concat(old.filter(o=>o.name));
+    if(!st.authors.some(a=>a.corr))st.authors[0].corr=true;
+  }
+  st.kw=null;st.tseed=0;if(st.titleAuto||!st.title){st.titlePick='';st.title='';st.titleAuto=false}
+  if(p.objs.length){const used=new Set();st.objs=p.objs.map((o,i)=>{const id=used.has(o.stage)?'p'+i:o.stage;used.add(id);return {id,stage:o.stage,custom:true,text:o.text,bm:o.bm}});
+    /* tie numbered methods and results to the objective itself, so they follow it when it moves */
+    ['method','results'].forEach(k=>{const o=st.plan.own[k];Object.keys(o).forEach(n=>{if(/^\d+$/.test(n)&&st.objs[n-1]){o['id_'+st.objs[n-1].id]=o[n];delete o[n]}})});
+  }
+}
+
+</script>
+<script>
+/* ================= APP ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='publicationPlanner.v3';
+const ME={name:'',affil:'',email:'',corr:true};
+function fresh(){return {v:3,mode:'elsevier',type:'sim',journal:'',ppp:5,spell:'uk',style:'',key:{T:'',F:'',R:'',G:'',N:''},authors:[Object.assign({},ME)],objs:defaultObjs('elsevier'),n:{},autoN:true,title:'',titlePick:'',tseed:0,kw:null,edits:{},seeds:{},drafts:{},litText:'',litName:'',hide:false,lang:'en',keyBM:{T:'',F:'',R:'',G:'',N:''},plan:null,fill:{},fillBM:{},titleAuto:false}}
+let st=fresh(),lit=null,secs={},sug={G:[],F:[],R:[]},ready=false;
+let saveFail=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));saveFail=false}catch(e){saveFail=true}const s=$('#saved');if(s)s.textContent=tr(saveFail?'Autosave is off here. Use Save project.':'Saved in this browser')}
+function adopt(d){
+  const f=fresh();st=Object.assign(f,d);
+  st.key=Object.assign(fresh().key,d.key||{});st.keyBM=Object.assign(fresh().key,d.keyBM||{});LANG=st.lang==='bm'?'bm':'en';
+  if(!MODES[st.mode])st.mode='elsevier';if(!VOCAB[st.type])st.type='sim';
+  if(!Array.isArray(st.authors)||!st.authors.length)st.authors=[Object.assign({},ME)];
+  if(!Array.isArray(st.objs)||!st.objs.length)st.objs=defaultObjs(st.mode);
+  lit=st.litText?readNotes(st.litText).lit:null;
+}
+const kNow=()=>LANG==='bm'?st.keyBM:st.key;
+function restore(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){adopt(d);return}
+    const o=JSON.parse(localStorage.getItem('publicationPlanner.v2')||'null');
+    if(o){const c=o.cfg||{};if(MODES[o.mode])st.mode=o.mode;st.objs=defaultObjs(st.mode);if(VOCAB[c.type])st.type=c.type;st.key.T=c.topic||'';st.journal=c.journal||'';if(c.author)st.authors=[{name:c.author,affil:c.affil||'',email:c.email||'',corr:true}];st.litText=o.litText||'';st.litName=o.litName||'';lit=st.litText?readNotes(st.litText).lit:null}
+  }catch(e){}
+}
+function sync(){if(st.autoN)SECTIONS.forEach(s=>st.n[s.id]=defaultN(s.id,st))}
+function build(){sync();SECTIONS.forEach(s=>secs[s.id]=buildSection(s.id,st,lit))}
+
+/* ---- sidebar ---- */
+function side(){
+  document.body.dataset.mode=st.mode;
+  $$('.modebtn').forEach(b=>{b.classList.toggle('on',b.dataset.mode===st.mode);b.setAttribute('aria-pressed',b.dataset.mode===st.mode)});
+  $('#jlab').textContent=isShort(st)?'Conference name (optional)':'Target journal (optional)';
+  $('#modeName').textContent=L2(MODES[st.mode].label+' template','Templat '+tr(MODES[st.mode].label));
+  document.documentElement.lang=LANG==='bm'?'ms':'en';$$('.langb').forEach(b=>{b.classList.toggle('on',b.dataset.l===LANG);b.setAttribute('aria-pressed',b.dataset.l===LANG)});
+  ['T','F','R','G','N'].forEach(k=>{if(document.activeElement!==$('#k'+k))$('#k'+k).value=kNow()[k]});
+  ['T','F','R','G'].forEach(k=>{const e=$('#k'+k);if(!e.dataset.ph)e.dataset.ph=e.placeholder;e.placeholder=LANG==='bm'&&st.key[k]?st.key[k]:tr(e.dataset.ph)});$('#kN').placeholder=LANG==='bm'?(st.key.N||VOCABBM[st.type].N):VOCAB[st.type].N;
+  $('#promptText').textContent=aiPrompt(st);
+  ['type','journal','ppp','spell','style'].forEach(k=>{if(document.activeElement!==$('#'+k))$('#'+k).value=st[k]});
+  sug=suggestKeys(lit);
+  ['F','R','G'].forEach(k=>$('#s'+k).innerHTML=sug[k].map(v=>`<button class="chip k" data-a="sug" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join(''));
+  const n=lit?lit.snips.length:0;$('#status').textContent=lit?(n?`${st.litName}: `+L2(`${n} notes from ${lit.sources} source${lit.sources===1?'':'s'}.`,`${n} nota daripada ${lit.sources} sumber.`)+(st.plan?L2(' Paper plan loaded.',' Rancangan kertas dimuat.'):''):`${st.litName}: `+L2('no usable notes found.','tiada nota yang boleh digunakan.')):'No file loaded yet.';
+  $('#status').className='status'+(n?' ok':'');
+  sync();
+  $('#counts').innerHTML=SECTIONS.map(s=>`<div class="nrow"><span>${s.name}</span><div class="stepper"><button data-a="n" data-s="${s.id}" data-d="-1" aria-label="Fewer paragraphs in ${s.name}">−</button><b>${st.n[s.id]}</b><button data-a="n" data-s="${s.id}" data-d="1" aria-label="More paragraphs in ${s.name}">+</button></div></div>`).join('')+(st.autoN?'<div class="status">'+(isShort(st)?'Short paper: some objectives share a paragraph.':'Matched to your objectives: one paragraph for each.')+'</div>':'<button class="small" data-a="auto">Match to objectives again</button>');
+}
+function authorsUI(){
+  $('#authors').innerHTML=st.authors.map((a,i)=>`<div class="au"><div class="auh"><b>${L2('Author','Pengarang')} ${i+1}</b><span><button class="ic" data-a="aup" data-i="${i}" ${i?'':'disabled'} aria-label="Move author ${i+1} up">↑</button><button class="ic" data-a="adn" data-i="${i}" ${i<st.authors.length-1?'':'disabled'} aria-label="Move author ${i+1} down">↓</button><button class="ic" data-a="adel" data-i="${i}" ${st.authors.length>1?'':'disabled'} aria-label="Remove author ${i+1}">×</button></span></div>
+  <label for="an${i}">Name</label><input type="text" id="an${i}" data-au="name" data-i="${i}" placeholder="Full name" value="${esc(a.name)}">
+  <label for="aa${i}">Affiliation (one per line)</label><textarea id="aa${i}" data-au="affil" data-i="${i}" placeholder="Department, University, Postcode, City, Country">${esc(a.affil)}</textarea>
+  <label for="ae${i}">Email</label><input type="text" id="ae${i}" data-au="email" data-i="${i}" placeholder="name@university.edu" value="${esc(a.email)}">
+  <label class="ck"><input type="checkbox" data-au="corr" data-i="${i}" ${a.corr?'checked':''}> Corresponding author</label></div>`).join('');
+}
+/* ---- main ---- */
+const blanks=t=>esc(t).replace(/\[[^\]]+\]/g,m=>`<mark>${m}</mark>`);
+function frontHtml(){
+  const af=affils(st.authors);
+  return `<p class="authors">${st.authors.map(a=>`${esc(a.name||L2('Author name','Nama pengarang'))}<sup>${esc(af.mark(a).join(','))}${a.corr?(af.mark(a).length?',*':'*'):''}</sup>`).join(', ')}</p>`+
+   af.L.map((x,i)=>`<div class="affil"><sup>${String.fromCharCode(97+i)}</sup> ${esc(x)}</div>`).join('')+
+   st.authors.filter(a=>a.corr).map(a=>`<div class="corr">* ${tr('Corresponding author')}: ${esc(a.name||L2('Author name','Nama pengarang'))}. ${tr('Email')}: ${esc(a.email||'[email]')}</div>`).join('')+
+   (st.authors.some(a=>!a.corr&&a.email)?`<div class="corr">${tr('Email')}: ${st.authors.filter(a=>!a.corr&&a.email).map(a=>esc(a.email)+' ('+esc(a.name)+')').join(', ')}</div>`:'');
+}
+function diffHtml(d){return wdiff(d.text,d.fixed).map(([o,w])=>o==='='?esc(w):o==='-'?`<del>${esc(w)}</del>`:`<ins>${esc(w)}</ins>`).join(' ')}
+function writer(dkey){
+  const d=st.drafts[dkey]||{text:'',fixed:''};
+  return `<div class="write" data-w="${esc(dkey)}"><label for="d_${esc(dkey)}"><b>Your own paragraph</b> <span class="wc">${words(d.text)} ${L2('words','patah perkataan')}</span></label>
+  <textarea class="draft" id="d_${esc(dkey)}" data-dk="${esc(dkey)}" data-f="text" spellcheck="true" placeholder="Write here in your own words, using the points above.">${esc(d.text)}</textarea>
+  <div class="row"><button class="small strong" data-a="polish" data-dk="${esc(dkey)}">Copy grammar-check prompt</button><span class="hint">Paste it into Claude. It asks for grammar fixes only, in your style.</span></div>
+  <details ${d.fixed?'open':''}><summary>Paste the corrected version and compare</summary><textarea class="draft" data-dk="${esc(dkey)}" data-f="fixed" aria-label="Corrected paragraph" placeholder="Paste the corrected paragraph here.">${esc(d.fixed)}</textarea><div class="diff">${d.fixed?diffHtml(d):''}</div></details></div>`;
+}
+function paraHtml(p,i){
+  const d=st.drafts[p.dkey],done=d&&(d.fixed||d.text);
+  return `<div class="para" data-pk="${esc(p.key)}"><div class="guide"><h4><span class="num">${i+1}.</span>${esc(p.title)}</h4>
+  <div class="blk"><b>Points, in order</b><ol>${p.pts.map((x,j)=>`<li><span class="pt" contenteditable="true" spellcheck="false" data-j="${j}">${blanks(x)}</span><button class="x" data-a="pdel" data-j="${j}" aria-label="Remove point">×</button></li>`).join('')}</ol>
+  <div class="row"><button class="small" data-a="padd">+ Point</button>${st.edits[ek(p.key)]?'<button class="small" data-a="preset">Reset points</button>':''}</div></div>
+  ${p.lit.length?`<div class="blk"><b>${p.sec==='results'?'Earlier studies to compare with':'Literature you can cite'}</b><ul>${p.lit.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul><div class="row"><button class="small" data-a="lit">Show other notes</button></div></div>`:''}
+  ${p.need?`<div class="wnote">No matching note in your literature for this paragraph.</div>`:''}
+  <div class="blk"><b>Ideas</b><ul>${p.ideas.map(x=>`<li>${esc(x)}</li>`).join('')}<li class="tip">${esc(p.tip)}</li></ul></div></div>
+  ${writer(p.dkey)}<div class="final">${done?esc(d.fixed||d.text):''}</div></div>`;
+}
+function orphans(sec){
+  const keys=new Set(secs[sec].map(p=>p.dkey));
+  return Object.keys(st.drafts).filter(k=>k.startsWith(sec+':')&&!keys.has(k)&&(st.drafts[k].text||st.drafts[k].fixed));
+}
+function secHtml(s){
+  const o=orphans(s.id);
+  return (secs[s.id].length?secs[s.id].map(paraHtml).join(''):'<p class="mute">Skipped.</p>')+
+   (o.length?`<div class="wnote">You wrote text for a paragraph that is no longer in this section. It is kept here so nothing is lost.</div>${o.map(writer).join('')}`:'');
+}
+function kwNow(){const K=keysOf(st);if(st.kw!=null)return st.kw;if(st.plan&&st.plan.kw)return L2(st.plan.kw,st.plan.kwBM||st.plan.kw);return [K.T,...K.F.split(/,|\band\b|\bdan\b/),K.R,K.G].map(x=>x.trim().replace(/^(a|an|the)\s+/i,'')).filter(Boolean).slice(0,6).join('; ')}
+function render(){
+  side();if(!ready){xl(document.body);return}
+  build();
+  const M=MODES[st.mode],T=titles3(st,st.tseed),gn=gapNovelty(st,lit);
+  if(st.titlePick){const t=T.find(x=>x.id===st.titlePick);if(t&&st.titleAuto)st.title=t.text}
+  const miss=['T','F','R','G'].filter(k=>!(keysOf(st)[k]||'').trim());
+  let h=miss.length?`<div class="wnote top">${L2('Fill in these key phrases on the left for better titles and points: ','Isi frasa utama ini di sebelah kiri untuk tajuk dan isi yang lebih baik: ')}${miss.map(k=>L2({T:'topic',F:'factor',R:'response',G:'gap'},{T:'topik',F:'faktor',R:'hasil yang diukur',G:'jurang'})[k]).join(', ')}.</div>`:'';
+  h+=`<section class="card" id="titles"><h3>1. Choose a title</h3><div class="cb"><div class="t3">${T.map(t=>`<button class="tc ${st.titlePick===t.id?'sel':''}" data-a="pick" data-t="${t.id}" aria-pressed="${st.titlePick===t.id}"><span class="kind">${t.label}</span><span class="tt">${esc(t.text)}</span><span class="why">${esc(t.why)} ${words(t.text)} ${L2('words','patah perkataan')}.</span></button>`).join('')}</div><div class="row"><button class="small" data-a="talt">Show 3 other titles</button><span class="hint">You can still edit the title on the paper below.</span></div></div></section>`;
+  h+=`<div class="board"><section class="card"><h3>2. Research gap</h3><div class="cb"><p><b>${blanks(gn.gap)}</b></p>${gn.notes.length?`<ul>${gn.notes.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>`:'<p class="mute">No gap notes found. Add lines that start with "Gap:" or "Limitation:".</p>'}<div class="wnote">Check the first sentence with a recent search before you claim it.</div></div></section>
+  <section class="card"><h3>3. Novelty</h3><div class="cb"><ul>${gn.nov.map(x=>`<li>${blanks(x)}</li>`).join('')}</ul><div class="wnote">Compare this with the closest earlier study.</div></div></section></div>`;
+  h+=`<section class="card" id="objectives"><h3>4. Objectives, in process order</h3><div class="cb"><p class="mute">This order controls Introduction, Methodology and Results and Discussion.</p><ol class="objs">${st.objs.map((o,i)=>`<li><span class="on">${i+1}</span><span class="ot" contenteditable="true" spellcheck="false" data-i="${i}">${blanks(objText(o,st))}</span><span class="ob"><button class="ic" data-a="oup" data-i="${i}" ${i?'':'disabled'} aria-label="Move objective ${i+1} up">↑</button><button class="ic" data-a="odn" data-i="${i}" ${i<st.objs.length-1?'':'disabled'} aria-label="Move objective ${i+1} down">↓</button><button class="ic" data-a="odel" data-i="${i}" ${st.objs.length>1?'':'disabled'} aria-label="Remove objective ${i+1}">×</button></span></li>`).join('')}</ol><div class="row"><button class="small" data-a="oadd" ${st.objs.length>=8?'disabled':''}>+ Objective</button></div></div></section>`;
+  const j=st.journal||(isShort(st)?'Conference name':'Target journal');
+  h+=`<article class="paper" id="paper"><div class="jbar"><b>${esc(tr(j))}</b><span>${L2(M.label+' template','Templat '+tr(M.label))}, ${tr(M.tag)}</span></div><div class="pin"><div class="atype">${isShort(st)?'Conference paper':'Full-length article'}</div><h1 class="ptitle ${st.title?'':'none'}" contenteditable="true" spellcheck="false">${esc(st.title||tr('Choose one of the three titles'))}</h1><div id="front">${frontHtml()}</div>
+  <div class="front"><div class="artinfo"><h5>ARTICLE INFO</h5><b>Keywords</b><span class="kwline" contenteditable="true" spellcheck="false">${esc(kwNow())}</span></div><div><h5>ABSTRACT</h5>${secHtml(SECTIONS[0])}</div></div>`;
+  if(M.highlights)h+=`<div class="hlbox"><h5>HIGHLIGHTS</h5><ul>${highlights(st).map(x=>`<li>${blanks(x)} <small class="${x.length>85?'bad':''}">${x.length}/85</small></li>`).join('')}</ul></div>`;
+  let num=0;SECTIONS.slice(1).forEach(s=>{if(st.n[s.id])num++;h+=`<section class="msec" id="sec_${s.id}"><h2>${st.n[s.id]?`<span>${num}.</span> `:''}${s.name}</h2>${secHtml(s)}</section>`});
+  const refs=refList(lit);
+  h+=`<section class="msec"><h2>Declarations</h2><ul class="decl">${M.decl.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="msec"><h2>References</h2>${refs.length?`<p class="mute">Sources in your notes. Check each one and use the required reference style.</p><ol class="decl noxl">${refs.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:'<p class="mute">No literature loaded.</p>'}</section></div></article>`;
+  h+=`<section class="card check" id="check"><h3>${L2('Submission checklist','Senarai semak penghantaran')}, ${tr(M.label)}</h3><div class="cb"><ul>${M.checklist.map(x=>`<li><label class="ck"><input type="checkbox"> ${x}</label></li>`).join('')}</ul><p class="mute">The ${isShort(st)?'conference template':"journal's own author guidelines"} always decide${isShort(st)?'s':''}.</p></div></section>`;
+  $('#out').innerHTML=h;$('#out').classList.toggle('drafts',st.hide);$('#hide').checked=st.hide;xl(document.body);
+}
+function redo(){const y=window.scrollY;render();window.scrollTo(0,y);save()}
+function flash(b,t){const o=b.textContent;b.textContent=tr(t);setTimeout(()=>{b.textContent=o},1500)}
+async function copy(t,b){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}flash(b,ok?'Copied':'Copy was blocked')}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m||'text/markdown'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
+function setLit(t,n){st.litText=t;st.litName=n;const r=readNotes(t);lit=r.lit;applyPlan(st,r.plan);autoKeys(st,lit);authorsUI();if(r.plan)ready=true;redo()}
+function readF(f,cb){const r=new FileReader();r.onload=()=>cb(String(r.result));r.readAsText(f)}
+const pOf=el=>{const k=el.closest('.para').dataset.pk;for(const s in secs){const p=secs[s].find(x=>x.key===k);if(p)return p}};
+const move=(a,i,d)=>{const x=a.splice(i,1)[0];a.splice(i+d,0,x)};
+
+document.addEventListener('click',e=>{
+  const m=e.target.closest('.modebtn');
+  if(m){const old=st.mode;st.mode=m.dataset.mode;if(st.ppp===PPP(old))st.ppp=PPP(st.mode);if(old!==st.mode&&!st.objs.some(o=>o.custom)&&st.objs.map(o=>o.id).join()===defaultObjs(old).map(o=>o.id).join())st.objs=defaultObjs(st.mode);redo();return}
+  const g=e.target.closest('.langb');if(g){LANG=st.lang=g.dataset.l;authorsUI();redo();return}
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i;
+  if(a==='aip'){copy(aiPrompt(st),b);return}
+  if(a==='aidl'){dl('ai-literature-prompt.md',aiPrompt(st));return}
+  if(a==='sug'){const k=b.dataset.k,v=b.dataset.v,K=kNow(),cur=K[k].trim();
+    if(k==='F'&&cur){const L=cur.split(/\s*,\s*|\s+(?:and|dan)\s+/).filter(Boolean);const at=L.indexOf(v);if(at>=0)L.splice(at,1);else L.push(v);K.F=L.length>1?L.slice(0,-1).join(', ')+L2(' and ',' dan ')+L[L.length-1]:(L[0]||'')}else K[k]=v;redo()}
+  else if(a==='n'){st.autoN=false;const s=b.dataset.s;st.n[s]=Math.max(0,Math.min(12,st.n[s]+ +b.dataset.d));redo()}
+  else if(a==='auto'){st.autoN=true;redo()}
+  else if(a==='aadd'){st.authors.push({name:'',affil:'',email:'',corr:false});authorsUI();redo();$('#an'+(st.authors.length-1)).focus()}
+  else if(a==='aup'||a==='adn'){move(st.authors,i,a==='aup'?-1:1);authorsUI();redo()}
+  else if(a==='adel'){st.authors.splice(i,1);authorsUI();redo()}
+  else if(a==='pick'){st.titlePick=b.dataset.t;st.titleAuto=true;st.title=titles3(st,st.tseed).find(x=>x.id===b.dataset.t).text;redo()}
+  else if(a==='talt'){st.tseed++;st.titlePick='';st.titleAuto=false;redo()}
+  else if(a==='oup'||a==='odn'){move(st.objs,i,a==='oup'?-1:1);redo()}
+  else if(a==='odel'){st.objs.splice(i,1);redo()}
+  else if(a==='oadd'){const used=new Set(st.objs.map(o=>o.id));const nx=STAGES.find(s=>!used.has(s));st.objs.push(nx?{id:nx,stage:nx,custom:false,text:''}:{id:'c'+Date.now().toString(36),stage:'effect',custom:true,text:'To [your next objective].',bm:'Untuk [objektif seterusnya].'});redo()}
+  else if(a==='pdel'){const p=pOf(b);const L=p.pts.slice();L.splice(+b.dataset.j,1);st.edits[ek(p.key)]=L;redo()}
+  else if(a==='padd'){const p=pOf(b);st.edits[ek(p.key)]=p.pts.concat(p.more[0]||tr('[Write your own point].'));redo()}
+  else if(a==='preset'){delete st.edits[ek(pOf(b).key)];redo()}
+  else if(a==='lit'){const p=pOf(b);st.seeds[p.key]=(st.seeds[p.key]||0)+1;redo()}
+  else if(a==='polish'){const k=b.dataset.dk,d=st.drafts[k];if(!d||!d.text.trim()){flash(b,'Write your paragraph first');return}copy(polishPrompt(d.text,st,SECTIONS.find(s=>s.id===k.split(':')[0]).name),b)}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.au&&t.type!=='checkbox'){st.authors[+t.dataset.i][t.dataset.au]=t.value;const f=$('#front');if(f)f.innerHTML=frontHtml();save()}
+  else if(t.classList.contains('draft')){
+    const k=t.dataset.dk,d=st.drafts[k]||(st.drafts[k]={text:'',fixed:''});d[t.dataset.f]=t.value;
+    const w=t.closest('.write');w.querySelector('.wc').textContent=words(d.text)+L2(' words',' patah perkataan');w.querySelector('.diff').innerHTML=d.fixed?diffHtml(d):'';
+    const f=w.parentElement.querySelector(':scope > .final');if(f)f.textContent=d.fixed||d.text;save()}
+  else if(t.classList.contains('pt')){const p=pOf(t);const L=p.pts;L[+t.dataset.j]=t.textContent;st.edits[ek(p.key)]=L.slice();save()}
+  else if(t.classList.contains('ptitle')){st.title=t.textContent.trim();st.titleAuto=false;t.classList.remove('none');save()}
+  else if(t.classList.contains('kwline')){st.kw=t.textContent;save()}
+});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('ptitle')&&!st.title)e.target.textContent=''});
+document.addEventListener('focusout',e=>{
+  const t=e.target;if(!t.classList||!t.classList.contains('ot'))return;
+  const o=st.objs[+t.dataset.i];const v=t.textContent.trim();if(!o||!v||v===objText(o,st))return;
+  if(LANG==='bm'){if(!o.custom){LANG='en';o.text=objText(o,st);LANG='bm'}o.bm=v;o.custom=true}
+  else{o.text=v;o.bm='';o.custom=true;o.stage=inferStage(v)}
+  /* wait for a button click in progress to finish before redrawing */
+  setTimeout(redo,200);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.au==='corr'){st.authors[+t.dataset.i].corr=t.checked;redo()}
+  else if(/^k[TFRGN]$/.test(t.id)){kNow()[t.id[1]]=t.value;redo()}
+  else if(['type','journal','spell','style'].includes(t.id)){st[t.id]=t.value;redo()}
+  else if(t.id==='ppp'){st.ppp=Math.max(2,Math.min(8,+t.value||5));redo()}
+  else if(t.id==='hide'){st.hide=t.checked;$('#out').classList.toggle('drafts',st.hide);save()}
+  else if(t.id==='file'&&t.files[0]){const f=t.files[0];readF(f,x=>setLit(x,f.name));t.value=''}
+  else if(t.id==='openp'&&t.files[0]){readF(t.files[0],x=>{try{const d=JSON.parse(x);if(d.v!==3)throw 0;adopt(d);ready=true;authorsUI();redo()}catch(_){$('#saved').textContent=tr('That is not a saved planner project.')}});t.value=''}
+});
+const drop=$('#drop');['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readF(f,x=>setLit(x,f.name))});
+$('#usePaste').onclick=()=>{const t=$('#paste').value;if(t.trim())setLit(t,'Pasted notes')};
+$('#loadSample').onclick=()=>{setLit(SAMPLE,'Sample notes')};
+$('#dlTemplate').onclick=()=>dl('literature-template.md',SAMPLE.replace('(fictitious entries for testing only)','(example only, replace with your own papers)'));
+$('#gen').onclick=()=>{ready=true;redo();$('#out').scrollIntoView()};
+$('#copyDraft').onclick=e=>{if(ready)copy(draftOnly(st,secs),e.target)};
+$('#dlMd').onclick=()=>{if(ready)dl('manuscript-plan.md',toMarkdown(st,secs,lit))};
+$('#savep').onclick=()=>dl('manuscript-project.json',JSON.stringify(st,null,1),'application/json');
+$('#print').onclick=()=>window.print();
+restore();ready=!!(st.litText||Object.keys(st.drafts).length||st.key.T);authorsUI();render();
+
+</script>
+</body>
+</html>

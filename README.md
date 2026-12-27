@@ -9,6 +9,7 @@ Laman modul, nota kuliah dan pautan oleh **Ts. Dr. Zulkifli Ahmad**, Fakulti Tek
 | `index.html` | Laman utama: modul pilihan, video, kursus, rak pautan, tentang saya |
 | `modul.html` | Modul AutoCAD Pelukisan 2D (Edisi Ke-2); butang muat turun ke laman Google Sites modul |
 | `nota.html` | Nota kuliah mengikut kursus (TRIZ, DRM2122 Industrial Design) |
+| `manuscript.html` | Manuscript Planner: aplikasi merancang kertas jurnal dan prosiding |
 | `assets/` | Imej dan mockup |
 
 Laman ini HTML statik sepenuhnya, tanpa langkah build. Buka `index.html` terus dalam pelayar, atau aktifkan **GitHub Pages** (Settings → Pages → Deploy from a branch → `main` / root).
